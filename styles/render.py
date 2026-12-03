@@ -91,6 +91,7 @@ def interlinear(text, script, hits=(), axis=None):
     mirrored. axis: the middle letter.
     """
     d = "ltr" if script == "Greek" else "rtl"
+    n = sum(1 for c in text if is_letter(c, script))
     parts = [f'<div class="interlinear" dir="{d}">']
     k = 0
     for c in text:
@@ -99,11 +100,14 @@ def interlinear(text, script, hits=(), axis=None):
             continue
         if not is_letter(c, script):
             continue
-        extra = ""
+        # p3 = the 4th pair from the outside.
+        # Both partners share the class, so
+        # touching one lights the other.
+        extra = f" p{min(k, n - 1 - k)}"
         if k in hits:
-            extra = " mirror"
+            extra += " mirror"
         if k == axis:
-            extra = " axis"
+            extra += " axis"
         parts.append(_cell(c, script, extra))
         k += 1
     parts.append("</div>")

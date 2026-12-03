@@ -28,7 +28,8 @@ def show_pardes(evidence, key):
     api_key = _secret("ANTHROPIC_API_KEY")
     if not api_key:
         show(R.note(
-            "To unroll the Pardes reading, add"
+            "To break the seal on the Pardes,"
+            " add"
             " ANTHROPIC_API_KEY in your Streamlit"
             " app's Secrets settings."
         ))
@@ -38,7 +39,7 @@ def show_pardes(evidence, key):
         "pardes", {}
     )
     if key not in store:
-        if st.button("Unroll the Pardes reading"):
+        if st.button("Break the Seal"):
             model = _secret(
                 "ANTHROPIC_MODEL", DEFAULT_MODEL
             )

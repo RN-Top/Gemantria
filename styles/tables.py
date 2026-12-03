@@ -119,8 +119,10 @@ def pardes_section(key, body):
     return (
         f'<div class="pardes pardes-{key}">'
         f'<div class="pardes-head">'
-        f'<span class="pardes-he he" dir="rtl">'
-        f"{hname}</span>"
+        f'<div class="pardes-word he" dir="rtl">'
+        f'<span class="illum">{hname[0]}</span>'
+        f'<span class="illum-rest">{hname[1:]}</span>'
+        "</div>"
         f'<span class="pardes-name">{name}</span>'
         f'<span class="pardes-sub">{sub}</span>'
         "</div>"

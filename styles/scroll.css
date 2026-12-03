@@ -528,14 +528,6 @@ header[data-testid="stHeader"] {
   margin-bottom: 0.6rem;
 }
 
-.pardes-he {
-  display: block;
-  font-family: "Frank Ruhl Libre", serif;
-  font-size: 2.2rem;
-  color: var(--rubric);
-  line-height: 1.2;
-}
-
 .pardes-name {
   display: block;
   font-family: "Cinzel", Georgia, serif;
@@ -567,19 +559,6 @@ header[data-testid="stHeader"] {
   color: var(--rubric);
 }
 
-/* Buttons as wax-red rubric */
-.stButton button {
-  font-family: "Cinzel", Georgia, serif !important;
-  letter-spacing: 0.08em;
-  background: var(--rubric) !important;
-  color: var(--vellum-light) !important;
-  border: 1px solid var(--gold) !important;
-}
-
-.stButton button p {
-  color: var(--vellum-light) !important;
-}
-
 /* Keep the drop cap inside its section */
 .pardes {
   clear: both;
@@ -589,4 +568,491 @@ header[data-testid="stHeader"] {
   content: "";
   display: block;
   clear: both;
+}
+
+/* =========== Living manuscript =========== */
+
+/* ---------- The scroll unrolls ---------- */
+
+@keyframes unroll {
+  from {
+    clip-path: inset(
+      -60px -60px calc(100% - 40px) -60px
+    );
+  }
+  to {
+    clip-path: inset(-60px -60px -60px -60px);
+  }
+}
+
+.block-container,
+[data-testid="stMainBlockContainer"] {
+  animation: unroll 1.8s cubic-bezier(0.2, 0.7, 0.2, 1)
+    both;
+}
+
+/* ---------- Candlelight ---------- */
+
+@keyframes candle {
+  0% { opacity: 0.85; }
+  10% { opacity: 0.95; }
+  18% { opacity: 0.8; }
+  33% { opacity: 1; }
+  47% { opacity: 0.88; }
+  60% { opacity: 0.97; }
+  76% { opacity: 0.82; }
+  88% { opacity: 0.93; }
+  100% { opacity: 0.85; }
+}
+
+.stApp::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    rgba(255, 196, 100, 0.12) 0%,
+    rgba(255, 170, 70, 0) 45%,
+    rgba(35, 18, 6, 0.38) 100%
+  );
+  animation: candle 7s ease-in-out infinite;
+}
+
+/* ---------- Letters glow in gold ---------- */
+
+.cell {
+  transition: transform 0.25s ease,
+    background 0.25s ease;
+}
+
+.cell .glyph {
+  transition: color 0.25s ease,
+    text-shadow 0.25s ease;
+}
+
+.cell:hover {
+  transform: translateY(-3px);
+}
+
+.cell:hover .glyph {
+  color: #7A4E0C;
+  text-shadow:
+    0 0 6px rgba(214, 168, 62, 0.95),
+    0 0 16px rgba(214, 168, 62, 0.6);
+}
+
+/* ---------- Illuminated capitals ---------- */
+
+.pardes-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: 2.2rem;
+  color: var(--rubric);
+  line-height: 1.2;
+}
+
+.illum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: #F3DC9A;
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      #A33030 0%,
+      var(--rubric) 55%,
+      #4D1010 100%
+    );
+  border: 3px double #C9A24E;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px #6B4A14,
+    0 3px 8px rgba(0, 0, 0, 0.35);
+  text-shadow:
+    0 1px 0 #6B4A14,
+    0 0 8px rgba(243, 220, 154, 0.55);
+}
+
+.pardes-name {
+  margin-top: 0.3rem;
+}
+
+/* ---------- Pardes sections unfurl ---------- */
+
+@keyframes unfurl {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.pardes {
+  animation: unfurl 1.1s ease-out both;
+}
+
+.pardes-remez { animation-delay: 0.4s; }
+.pardes-derash { animation-delay: 0.8s; }
+.pardes-sod { animation-delay: 1.2s; }
+
+/* ---------- The wax seal ---------- */
+
+.stButton {
+  display: flex;
+  justify-content: center;
+  margin: 1.2rem 0;
+}
+
+.stButton button {
+  position: relative;
+  width: 150px !important;
+  height: 150px !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #B23A3A 0%,
+    var(--rubric) 45%,
+    #4A0E0E 100%
+  ) !important;
+  box-shadow:
+    0 0 0 6px rgba(122, 28, 28, 0.55),
+    0 0 0 10px rgba(90, 15, 15, 0.3),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.45),
+    inset 0 6px 10px rgba(255, 180, 160, 0.25),
+    0 8px 16px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s ease;
+}
+
+/* Inner ring pressed into the wax */
+.stButton button::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1px dashed rgba(240, 217, 160, 0.6);
+  pointer-events: none;
+}
+
+.stButton button:hover {
+  transform: rotate(-5deg) scale(1.04);
+}
+
+.stButton button:active {
+  transform: scale(0.95);
+}
+
+.stButton button p {
+  font-family: "Cinzel", Georgia, serif !important;
+  color: #F0D9A0 !important;
+  font-size: 0.95rem !important;
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Mirror partners light together ---------- */
+
+.interlinear:has(.p0:hover) .p0 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p0:hover) .p0 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p1:hover) .p1 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p1:hover) .p1 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p2:hover) .p2 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p2:hover) .p2 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p3:hover) .p3 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p3:hover) .p3 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p4:hover) .p4 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p4:hover) .p4 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p5:hover) .p5 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p5:hover) .p5 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p6:hover) .p6 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p6:hover) .p6 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p7:hover) .p7 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p7:hover) .p7 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p8:hover) .p8 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p8:hover) .p8 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p9:hover) .p9 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p9:hover) .p9 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p10:hover) .p10 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p10:hover) .p10 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p11:hover) .p11 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p11:hover) .p11 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p12:hover) .p12 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p12:hover) .p12 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p13:hover) .p13 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p13:hover) .p13 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p14:hover) .p14 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p14:hover) .p14 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p15:hover) .p15 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p15:hover) .p15 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p16:hover) .p16 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p16:hover) .p16 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p17:hover) .p17 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p17:hover) .p17 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p18:hover) .p18 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p18:hover) .p18 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p19:hover) .p19 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p19:hover) .p19 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p20:hover) .p20 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p20:hover) .p20 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p21:hover) .p21 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p21:hover) .p21 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p22:hover) .p22 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p22:hover) .p22 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p23:hover) .p23 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p23:hover) .p23 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p24:hover) .p24 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p24:hover) .p24 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p25:hover) .p25 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p25:hover) .p25 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p26:hover) .p26 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p26:hover) .p26 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p27:hover) .p27 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p27:hover) .p27 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p28:hover) .p28 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p28:hover) .p28 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p29:hover) .p29 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p29:hover) .p29 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p30:hover) .p30 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p30:hover) .p30 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p31:hover) .p31 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p31:hover) .p31 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p32:hover) .p32 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p32:hover) .p32 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p33:hover) .p33 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p33:hover) .p33 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p34:hover) .p34 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p34:hover) .p34 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p35:hover) .p35 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p35:hover) .p35 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p36:hover) .p36 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p36:hover) .p36 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p37:hover) .p37 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p37:hover) .p37 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p38:hover) .p38 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p38:hover) .p38 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+.interlinear:has(.p39:hover) .p39 {
+  background: rgba(214, 168, 62, 0.28);
+}
+.interlinear:has(.p39:hover) .p39 .glyph {
+  color: #7A4E0C;
+  text-shadow: 0 0 8px rgba(214, 168, 62, 0.95);
+}
+
+/* ---------- Calm mode ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .block-container,
+  [data-testid="stMainBlockContainer"],
+  .pardes,
+  .stApp::after {
+    animation: none !important;
+  }
 }
