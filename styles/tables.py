@@ -4,11 +4,15 @@ and the Pardes sections.
 
 from html import escape
 
+# key: (English title, Hebrew, said as)
 PARDES = {
-    "peshat": ("Peshat", "פשט", "The plain sense"),
-    "remez": ("Remez", "רמז", "The hint"),
-    "derash": ("Derash", "דרש", "The seeking"),
-    "sod": ("Sod", "סוד", "The secret"),
+    "peshat": ("The Plain Meaning", "פשט",
+               "Peshat"),
+    "remez": ("The Hidden Hint", "רמז",
+              "Remez"),
+    "derash": ("The Lesson", "דרש",
+               "Derash"),
+    "sod": ("The Secret", "סוד", "Sod"),
 }
 
 
@@ -25,7 +29,7 @@ def cipher_table(rows):
     """
     out = ['<table class="cipher-table">']
     out.append(
-        "<tr><th>Method</th>"
+        "<tr><th>Way of counting</th>"
         "<th>Forward</th><th>Reversed</th></tr>"
     )
     for name, hname, note, fwd, rev in rows:
@@ -129,3 +133,66 @@ def pardes_section(key, body):
         f'<div class="pardes-body">{html}</div>'
         "</div>"
     )
+
+
+def reading_header(title, opening):
+    return (
+        '<div class="reading-head">'
+        '<div class="reading-kicker">'
+        "Your Reading</div>"
+        f'<div class="reading-title">'
+        f"{escape(title)}</div>"
+        f'<p class="reading-opening">'
+        f"{escape(opening)}</p>"
+        "</div>"
+    )
+
+
+def key_verse(kv):
+    if not (kv.get("hebrew") or kv.get("english")):
+        return ""
+    return (
+        '<div class="key-verse">'
+        f'<div class="kv-he he" dir="rtl">'
+        f'{escape(kv.get("hebrew", ""))}</div>'
+        f'<div class="kv-en">'
+        f'“{escape(kv.get("english", ""))}”</div>'
+        f'<div class="kv-ref">'
+        f'{escape(kv.get("ref", ""))}</div>'
+        "</div>"
+    )
+
+
+def counsel(text):
+    if not text:
+        return ""
+    return (
+        '<div class="counsel">'
+        '<div class="counsel-head">'
+        "Counsel for You</div>"
+        f"<p>{escape(text)}</p>"
+        "</div>"
+    )
+
+
+def how_to():
+    """The three steps at the top."""
+    steps = [
+        ("Write a name",
+         "Yours, someone you love, or a word"
+         " or question on your mind."),
+        ("Check the Hebrew",
+         "We spell it in Hebrew letters. Each"
+         " letter is also a number."),
+        ("Break the seal",
+         "Tap the red seal. Your reading is"
+         " drawn from verses of the Hebrew"
+         " Bible that share your numbers."),
+    ]
+    items = "".join(
+        f'<li><span class="step-num">{i}</span>'
+        f'<span><b>{escape(t)}.</b> {escape(d)}'
+        "</span></li>"
+        for i, (t, d) in enumerate(steps, 1)
+    )
+    return f'<ol class="how-to">{items}</ol>'

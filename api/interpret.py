@@ -14,6 +14,7 @@ from api.prompt import build_evidence
 URL = "https://api.anthropic.com/v1/messages"
 DEFAULT_MODEL = "claude-sonnet-5-5"
 SECTIONS = ["peshat", "remez", "derash", "sod"]
+EXTRAS = ["title", "opening", "counsel", "caution"]
 
 
 class InterpretError(Exception):
@@ -30,22 +31,30 @@ def _parse(text):
         data = json.loads(text[start:end + 1])
     except ValueError as e:
         raise InterpretError("Bad JSON") from e
-    for key in SECTIONS:
-        data.setdefault(key, "")
-    data.setdefault("caution", "")
+    for key in SECTIONS + EXTRAS:
+        if not isinstance(data.get(key), str):
+            data[key] = ""
+    kv = data.get("key_verse")
+    if not isinstance(kv, dict):
+        kv = {}
+    data["key_verse"] = {
+        k: str(kv.get(k, ""))
+        for k in ("ref", "hebrew", "english")
+    }
     return data
 
 
 def pardes_reading(evidence, api_key,
                    model=DEFAULT_MODEL,
                    timeout=120):
-    """Returns {"peshat", "remez", "derash",
-    "sod", "caution"}.
+    """Returns the reading as a dict:
+    title, key_verse, opening, the four
+    layers, counsel, caution.
     Raises InterpretError on failure.
     """
     body = {
         "model": model,
-        "max_tokens": 2500,
+        "max_tokens": 4000,
         "system": SYSTEM,
         "messages": [{
             "role": "user",

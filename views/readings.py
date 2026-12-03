@@ -15,10 +15,10 @@ def show(html):
 def letters(fixed, rev, script):
     """Interlinear forward and reversed."""
     hits, axis = HP.mirror_positions(fixed, script)
-    show(R.section("Forward Reading"))
+    show(R.section("Letter by Letter"))
     show(R.script_line(fixed, script))
     show(R.interlinear(fixed, script, hits, axis))
-    show(R.section("Hippukh · Reversed Reading"))
+    show(R.section("Read Backward"))
     show(R.script_line(rev, script))
     show(R.interlinear(rev, script, hits, axis))
 
@@ -34,22 +34,21 @@ def hebrew_ciphers(fixed, rev):
         rows.append(
             (name, hname, note, fwd[key], back[key])
         )
-    show(R.section("The Six Measures"))
+    show(R.section("Six Old Ways of Counting"))
     show(T.cipher_table(rows))
     show(T.swap_line(
-        "Atbash spelling",
+        "Alphabet flipped (Atbash)",
         M.swapped_text(fixed, "atbash"),
     ))
     show(T.swap_line(
-        "Albam spelling",
+        "Alphabet folded (Albam)",
         M.swapped_text(fixed, "albam"),
     ))
     root = M.digital_root(fwd["hechrachi"])
     show(R.note(
-        f"Digital root of the standard value:"
-        f" {root}. A double line marks a total"
-        " that changes when reversed (only"
-        " final forms can change it)."
+        f"Add the digits until one is left:"
+        f" {root}. Underlined totals change"
+        " when the name is read backward."
     ))
     return fwd, back
 
@@ -57,7 +56,7 @@ def hebrew_ciphers(fixed, rev):
 def greek_ciphers(fixed, rev):
     fwd = M.greek_total(fixed)
     back = M.greek_total(rev)
-    show(R.section("Isopsephy"))
+    show(R.section("Greek Count"))
     show(T.cipher_table([(
         "Milesian isopsephy", "",
         "Standard Greek numerals",
@@ -73,27 +72,28 @@ def symmetry(fixed, script, lookup=None):
     """Palindrome, mirror pairs and
     semordnilaps. Returns a summary dict.
     """
-    show(R.section("Mirror Symmetry"))
+    show(R.section("Mirror Patterns"))
     pal = HP.is_palindrome(fixed, script)
     if pal:
         show(R.banner(
-            "Palindrome: it reads the same"
-            " in both directions"
+            "It reads the same forward"
+            " and backward"
         ))
     pairs = HP.mirror_pairs(fixed, script)
     same = sum(1 for p in pairs if p[4])
     if pairs:
         show(R.note(
-            f"{same} of {len(pairs)} letter pairs"
-            " mirror each other (shaded in gold)."
+            f"{same} of {len(pairs)} letters match"
+            " their mirror partner (gold)."
+            " Touch a letter to see its partner."
         ))
     found = []
     if lookup is not None:
         found = HP.semordnilaps(fixed, lookup, script)
         for word, back in found:
             show(R.banner(
-                f"Semordnilap: {word} reversed is"
-                f" {back}, a word of scripture"
+                f"Read backward, {word} becomes"
+                f" {back}, a word in the Bible"
             ))
     return {
         "palindrome": pal,

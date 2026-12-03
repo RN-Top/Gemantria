@@ -32,12 +32,13 @@ def attested(fixed, words, verses):
             (w, d["count"], d["refs"][0])
             for w, d in out.items()
         ]
-        show(R.note("Found in the text itself:"))
+        show(R.note("Your word appears in the Bible:"))
         show(T.word_list(items))
     else:
         show(R.note(
-            "This exact spelling does not appear"
-            " in the chosen books."
+            "This exact spelling is not in the"
+            " books searched. That is normal"
+            " for modern names."
         ))
     return out
 
@@ -82,7 +83,7 @@ def verses_for(refs, verses):
 def show_hebrew(fixed, fwd, scope, index):
     """Returns evidence for the Pardes."""
     words, verses, missing = index
-    show(R.section("Witnesses in Scripture"))
+    show(R.section("Where Your Numbers Appear"))
     if missing:
         show(R.note(
             "Could not load: " + ", ".join(missing)
@@ -90,14 +91,14 @@ def show_hebrew(fixed, fwd, scope, index):
     found = attested(fixed, words, verses)
     lex = lexicon_entries(fixed)
 
-    show(R.note("Words of equal value:"))
+    show(R.note("Bible words with the same number:"))
     labels = {
         M.METHOD_NAMES[k]: k
         for k in ("hechrachi", "gadol",
                   "siduri", "atbash")
     }
     pick = st.selectbox(
-        "Measure for matching", list(labels)
+        "Way of counting", list(labels)
     )
     key = labels[pick]
     eq = {}
@@ -121,7 +122,7 @@ def show_hebrew(fixed, fwd, scope, index):
     for r in refs:
         if r not in seen:
             seen.append(r)
-    with st.expander("Verses where they appear"):
+    with st.expander("Read the verses"):
         sample = verses_for(seen, verses)
 
     return {
@@ -137,7 +138,7 @@ def show_greek(total, scope, index):
     as the Greek isopsephy total.
     """
     words, verses, _ = index
-    show(R.section("Witnesses in Scripture"))
+    show(R.section("Where Your Numbers Appear"))
     show(R.note(
         "Hebrew words of the Tanakh whose"
         " standard value equals this"

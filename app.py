@@ -1,7 +1,11 @@
 """Gematria Oracle: the scroll page.
 
-Spelling, six measures, Hippukh,
-scripture witnesses, and the Pardes.
+Order on the page:
+1. How it works (3 steps)
+2. Name, optional question
+3. The Hebrew spelling (fixable)
+4. The seal and the reading
+5. The numbers behind it (folded away)
 """
 
 import streamlit as st
@@ -10,13 +14,14 @@ from api.tanakh_books import SCOPES
 from ciphers import hippukh as HP
 from ciphers.sofit import clean_hebrew
 from styles import render as R
+from styles import tables as T
 from styles.loader import load_scroll
 from transliteration.en_to_gr import prepare_greek
 from transliteration.en_to_he import prepare_hebrew
 from views import readings
 from views import scripture
 from views.index_cache import load_index
-from views.pardes import show_pardes
+from views.pardes import show_reading
 
 st.set_page_config(
     page_title="Gematria Oracle",
@@ -32,52 +37,74 @@ def show(html):
 
 show(R.title(
     "Gematria Oracle",
-    "Letters, numbers and the four"
-    " gates of Pardes",
+    "Every Hebrew letter is also a number."
+    " What does your name count to?",
 ))
-show(R.ornament())
+show(T.how_to())
 
-script = st.radio(
-    "Script", ["Hebrew", "Greek"],
-    horizontal=True,
-)
 phrase = st.text_input(
-    "Name or phrase (English or the"
-    " original script)",
+    "1. Your name, or any word",
+    placeholder="e.g. Sarah, David, hope",
+)
+question = st.text_input(
+    "Your question (optional)",
+    placeholder="e.g. What should I focus on"
+    " this year?",
 )
 
-style = "hebraic"
-if script == "Hebrew":
+with st.expander("More options"):
+    script = st.radio(
+        "Alphabet",
+        ["Hebrew", "Greek"],
+        horizontal=True,
+        help="Greek counts the same way, used"
+        " in early Christian texts.",
+    )
     style = st.radio(
-        "Spelling style",
+        "How to spell English names",
         ["hebraic", "modern"],
         horizontal=True,
+        help="hebraic: for names from the"
+        " Bible (Rachel). modern: how"
+        " Israelis spell English names"
+        " (Charles).",
     )
+    scope = st.selectbox(
+        "Books to search",
+        list(SCOPES),
+        help="More books find more matches but"
+        " take longer the first time.",
+    )
+
+if script == "Hebrew":
     auto, segs = prepare_hebrew(phrase, style)
 else:
     auto, segs = prepare_greek(phrase)
 
-scope = st.selectbox(
-    "Books to search", list(SCOPES)
-)
-
 if not phrase:
-    show(R.note("Write a name to unroll"
-                " the scroll."))
+    show(R.ornament())
+    show(R.note(
+        "Write a name above to unroll"
+        " the scroll."
+    ))
     st.stop()
 
-with st.expander("How it was spelled"):
+show(R.section("2. Your Name in " + script))
+spot = st.empty()
+with st.expander("Spelling looks wrong? Fix it"):
+    st.caption(
+        "English sounds can be spelled more"
+        " than one way in Hebrew, and each"
+        " spelling counts differently."
+    )
     for word in segs:
         row = [f"{e} → {h or '∅'}" for e, h in word]
         st.write(" · ".join(row))
-    if not segs:
-        st.write("Typed in the original script.")
-
-fixed = st.text_input(
-    "Correct the spelling on the scroll",
-    value=auto,
-    key=f"edit_{script}_{phrase}",
-)
+    fixed = st.text_input(
+        "Your spelling",
+        value=auto,
+        key=f"edit_{script}_{phrase}",
+    )
 
 if script == "Hebrew":
     fixed = clean_hebrew(fixed)
@@ -88,49 +115,66 @@ if not fixed.strip():
     show(R.note("No letters to read yet."))
     st.stop()
 
+with spot.container():
+    show(R.script_line(fixed, script))
+
 rev = HP.reverse_text(fixed, script)
 
-with st.spinner("Gathering the scrolls"
-                " (first time takes a minute)…"):
+with st.spinner("Opening the books (the first"
+                " time takes about a minute)…"):
     index = load_index(scope)
 words = index[0]
 
-readings.letters(fixed, rev, script)
+show(R.section("3. Your Reading"))
+reading_box = st.container()
 
-if script == "Hebrew":
-    fwd, back = readings.hebrew_ciphers(fixed, rev)
-    sym = readings.symmetry(
-        fixed, script, lambda w: w in words
-    )
-    wit = scripture.show_hebrew(
-        fixed, fwd, scope, index
-    )
-else:
-    fwd, back = readings.greek_ciphers(fixed, rev)
-    sym = readings.symmetry(fixed, script)
-    wit = scripture.show_greek(
-        fwd["isopsephy"], scope, index
-    )
+with st.expander("See the numbers behind"
+                 " your reading"):
+    readings.letters(fixed, rev, script)
+    if script == "Hebrew":
+        fwd, back = readings.hebrew_ciphers(
+            fixed, rev
+        )
+        sym = readings.symmetry(
+            fixed, script, lambda w: w in words
+        )
+        wit = scripture.show_hebrew(
+            fixed, fwd, scope, index
+        )
+    else:
+        fwd, back = readings.greek_ciphers(
+            fixed, rev
+        )
+        sym = readings.symmetry(fixed, script)
+        wit = scripture.show_greek(
+            fwd["isopsephy"], scope, index
+        )
 
 source = "typed in the original script"
 if segs:
     source = (
-        f"transliterated from English"
-        f" ({style} style), checked by the user"
+        f"an English name spelled in"
+        f" {script} letters ({style} style)"
     )
 
 evidence = {
-    "input": phrase,
-    "script": script,
+    "seeker_input": phrase,
+    "seeker_question": question or None,
+    "alphabet": script,
     "spelling": fixed,
     "spelling_source": source,
-    "reversed": rev,
+    "read_backward": rev,
     "totals_forward": fwd,
-    "totals_reversed": back,
-    "symmetry": sym,
+    "totals_backward": back,
+    "mirror_patterns": sym,
     "books_searched": scope,
 }
 evidence.update(wit)
 
-show_pardes(evidence, f"{script}|{fixed}|{scope}")
+with reading_box:
+    show_reading(
+        evidence,
+        f"{script}|{fixed}|{scope}|{question}",
+    )
+
 show(R.ornament())

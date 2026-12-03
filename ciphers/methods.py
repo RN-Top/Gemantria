@@ -15,17 +15,17 @@ from ciphers.substitution_maps import ATBASH
 # (key, name, Hebrew name, short note)
 HEBREW_METHODS = [
     ("hechrachi", "Mispar Hechrachi",
-     "מספר הכרחי", "Standard values 1–400"),
+     "מספר הכרחי", "Each letter's usual number"),
     ("gadol", "Mispar Gadol",
-     "מספר גדול", "Finals valued 500–900"),
+     "מספר גדול", "End-of-word letters count higher"),
     ("katan", "Mispar Katan",
-     "מספר קטן", "Reduced values 1–9"),
+     "מספר קטן", "Zeros dropped: 400 counts as 4"),
     ("siduri", "Mispar Siduri",
-     "מספר סידורי", "Ordinal values 1–22"),
+     "מספר סידורי", "Place in the alphabet, 1 to 22"),
     ("atbash", "Atbash",
-     "את״בש", "Aleph↔Tav swap, then valued"),
+     "את״בש", "Alphabet flipped end to end"),
     ("albam", "Albam",
-     "אל״בם", "Aleph↔Lamed swap, then valued"),
+     "אל״בם", "Alphabet folded in half"),
 ]
 
 METHOD_NAMES = {m[0]: m[1] for m in HEBREW_METHODS}

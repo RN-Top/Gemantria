@@ -1,4 +1,5 @@
-"""The four Pardes sections, written by
+"""The reading: opening, key verse, the
+four layers, and counsel. Written by
 Claude from the evidence on the scroll.
 """
 
@@ -23,44 +24,52 @@ def _secret(name, default=None):
         return default
 
 
-def show_pardes(evidence, key):
-    show(R.section("Pardes · The Orchard"))
+def _draw(reading):
+    show(T.reading_header(
+        reading["title"] or "Your Reading",
+        reading["opening"],
+    ))
+    show(T.key_verse(reading["key_verse"]))
+    for name in SECTIONS:
+        show(T.pardes_section(name, reading[name]))
+    show(T.counsel(reading["counsel"]))
+    if reading["caution"]:
+        show(R.note(reading["caution"]))
+
+
+def show_reading(evidence, key):
+    """Seal button, then the reading."""
     api_key = _secret("ANTHROPIC_API_KEY")
     if not api_key:
         show(R.note(
-            "To break the seal on the Pardes,"
-            " add"
-            " ANTHROPIC_API_KEY in your Streamlit"
-            " app's Secrets settings."
+            "The reading is not switched on yet:"
+            " the app owner needs to add an"
+            " ANTHROPIC_API_KEY in Streamlit"
+            " Secrets."
         ))
         return
 
     store = st.session_state.setdefault(
-        "pardes", {}
+        "readings", {}
     )
-    if key not in store:
-        if st.button("Break the Seal"):
-            model = _secret(
-                "ANTHROPIC_MODEL", DEFAULT_MODEL
-            )
-            with st.spinner("Reading the four"
-                            " levels…"):
-                try:
-                    store[key] = pardes_reading(
-                        evidence, api_key, model
-                    )
-                except InterpretError as e:
-                    st.error(f"Could not read: {e}")
-                    return
-        else:
-            show(R.note(
-                "Each reading uses your API key,"
-                " so it waits for your tap."
-            ))
-            return
+    if key in store:
+        _draw(store[key])
+        return
 
-    reading = store[key]
-    for name in SECTIONS:
-        show(T.pardes_section(name, reading[name]))
-    if reading.get("caution"):
-        show(R.note(reading["caution"]))
+    show(R.note("Tap the seal for your reading."))
+    if not st.button("Break the Seal"):
+        return
+    model = _secret("ANTHROPIC_MODEL", DEFAULT_MODEL)
+    with st.spinner("The scroll is being read…"
+                    " (about 30 seconds)"):
+        try:
+            store[key] = pardes_reading(
+                evidence, api_key, model
+            )
+        except InterpretError as e:
+            st.error(
+                "The reading could not be made."
+                f" Details: {e}"
+            )
+            return
+    _draw(store[key])
