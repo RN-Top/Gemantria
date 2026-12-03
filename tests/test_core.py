@@ -11,6 +11,7 @@ from api.tanakh_index import book_url
 from api.tanakh_index import clean_verse
 from ciphers import hippukh as HP
 from ciphers import methods as M
+from ciphers.letter_lore import lore
 from ciphers.greek_letters import VALUES
 from ciphers.sofit import apply_sofit
 from ciphers.sofit import clean_hebrew
@@ -110,6 +111,24 @@ def test_parse():
     assert d["remez"] == ""
 
 
+def test_lore_and_classics():
+    L = lore("שלום")
+    assert L[0]["sefer_yetzirah"].startswith("mother")
+    assert L[3]["name"] == "Mem"
+    assert L[2]["name_means"] == "hook, nail"
+    pairs = [("יין", "סוד"), ("משיח", "נחש"),
+             ("אחד", "אהבה"), ("אלהים", "הטבע")]
+    for a, b in pairs:
+        assert M.total(a, "hechrachi") == M.total(
+            b, "hechrachi")
+    assert M.total("אליעזר", "hechrachi") == 318
+    assert M.total("השטן", "hechrachi") == 364
+    assert M.swapped_text("בבל", "atbash") == "ששך"
+    d = _parse('{"key_word": {"hebrew": "א",'
+               ' "value": 1}}')
+    assert d["key_word"]["value"] == "1"
+
+
 if __name__ == "__main__":
     test_tables()
     test_swaps()
@@ -120,4 +139,5 @@ if __name__ == "__main__":
     test_methods()
     test_index_helpers()
     test_parse()
+    test_lore_and_classics()
     print("All checks passed.")

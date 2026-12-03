@@ -29,6 +29,7 @@ def _draw(reading):
         reading["title"] or "Your Reading",
         reading["opening"],
     ))
+    show(T.key_word(reading["key_word"]))
     show(T.key_verse(reading["key_verse"]))
     for name in SECTIONS:
         show(T.pardes_section(name, reading[name]))

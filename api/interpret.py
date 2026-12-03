@@ -41,6 +41,14 @@ def _parse(text):
         k: str(kv.get(k, ""))
         for k in ("ref", "hebrew", "english")
     }
+    kw = data.get("key_word")
+    if not isinstance(kw, dict):
+        kw = {}
+    data["key_word"] = {
+        k: str(kw.get(k, ""))
+        for k in ("hebrew", "say", "meaning",
+                  "value", "method", "why")
+    }
     return data
 
 

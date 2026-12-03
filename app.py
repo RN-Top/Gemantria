@@ -12,6 +12,7 @@ import streamlit as st
 
 from api.tanakh_books import SCOPES
 from ciphers import hippukh as HP
+from ciphers.letter_lore import lore
 from ciphers.sofit import clean_hebrew
 from styles import render as R
 from styles import tables as T
@@ -170,6 +171,8 @@ evidence = {
     "books_searched": scope,
 }
 evidence.update(wit)
+if script == "Hebrew":
+    evidence["letter_lore"] = lore(fixed)
 
 with reading_box:
     show_reading(

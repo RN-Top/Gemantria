@@ -196,3 +196,30 @@ def how_to():
         for i, (t, d) in enumerate(steps, 1)
     )
     return f'<ol class="how-to">{items}</ol>'
+
+
+def key_word(kw):
+    """The strongest word of the reading."""
+    if not kw.get("hebrew"):
+        return ""
+    num = ""
+    if kw.get("value"):
+        num = (
+            f'<div class="kw-num">{escape(kw["value"])}'
+            f'<span> · {escape(kw.get("method", ""))}'
+            "</span></div>"
+        )
+    return (
+        '<div class="key-word">'
+        '<div class="kw-label">'
+        "The Word of Your Reading</div>"
+        f'<div class="kw-he he" dir="rtl">'
+        f'{escape(kw["hebrew"])}</div>'
+        f'<div class="kw-say">'
+        f'{escape(kw.get("say", ""))}</div>'
+        f'<div class="kw-mean">'
+        f'“{escape(kw.get("meaning", ""))}”</div>'
+        f"{num}"
+        f'<p class="kw-why">{escape(kw.get("why", ""))}</p>'
+        "</div>"
+    )
