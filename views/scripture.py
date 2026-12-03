@@ -122,8 +122,12 @@ def show_hebrew(fixed, fwd, scope, index):
     for r in refs:
         if r not in seen:
             seen.append(r)
-    with st.expander("Read the verses"):
-        sample = verses_for(seen, verses)
+    # No fold-out here: this already sits
+    # inside one, and Streamlit forbids
+    # one fold-out inside another.
+    if seen:
+        show(R.note("The verses:"))
+    sample = verses_for(seen, verses)
 
     return {
         "attested_in_scripture": found,
