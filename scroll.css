@@ -1,0 +1,364 @@
+/* Gematria Oracle: ancient scroll theme */
+
+:root {
+  --vellum-light: #EFE4C8;
+  --vellum-dark: #DFCCA6;
+  --ink: #2B1D0E;
+  --ink-soft: #3E2723;
+  --rubric: #7A1C1C;
+  --gold: #9C7A3C;
+  --desk: #2E1F12;
+  --rod-dark: #4A2F17;
+  --rod-mid: #A9824A;
+  --rod-shine: #D8B77A;
+}
+
+/* ---------- The desk behind ---------- */
+
+.stApp {
+  background: radial-gradient(
+    ellipse at 50% 25%,
+    #5A4128 0%,
+    var(--desk) 100%
+  );
+}
+
+header[data-testid="stHeader"] {
+  background: transparent;
+}
+
+/* ---------- The scroll sheet ---------- */
+
+.block-container,
+[data-testid="stMainBlockContainer"] {
+  position: relative;
+  max-width: 820px;
+  margin: 3.5rem auto 4rem;
+  padding: 4.5rem 3.2rem 4.5rem;
+  color: var(--ink);
+  background:
+    /* deckled left edge */
+    radial-gradient(
+      circle at 0 50%,
+      var(--desk) 0 3px,
+      transparent 4px
+    ) left top / 9px 17px repeat-y,
+    /* deckled right edge */
+    radial-gradient(
+      circle at 100% 50%,
+      var(--desk) 0 3px,
+      transparent 4px
+    ) right top / 9px 23px repeat-y,
+    /* soft light in the middle */
+    radial-gradient(
+      ellipse at center,
+      rgba(255, 250, 235, 0.5) 0%,
+      rgba(255, 250, 235, 0) 60%
+    ),
+    /* vignette toward the edges */
+    radial-gradient(
+      ellipse at center,
+      rgba(0, 0, 0, 0) 58%,
+      rgba(110, 70, 25, 0.3) 100%
+    ),
+    /* faint vellum fibers */
+    repeating-linear-gradient(
+      94deg,
+      rgba(120, 90, 40, 0.035) 0 2px,
+      transparent 2px 7px
+    ),
+    /* the vellum itself */
+    linear-gradient(
+      180deg,
+      var(--vellum-light) 0%,
+      var(--vellum-dark) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(156, 122, 60, 0.55),
+    inset 0 0 50px rgba(122, 80, 30, 0.45),
+    inset 0 0 9px rgba(62, 39, 35, 0.55),
+    0 20px 45px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Scroll rods ---------- */
+
+.block-container::before,
+.block-container::after {
+  content: "";
+  position: absolute;
+  left: -30px;
+  right: -30px;
+  height: 30px;
+  border-radius: 15px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    /* knob at the left end */
+    radial-gradient(
+      circle at 15px 50%,
+      #F0D9A0 0 4px,
+      #8C6A35 5px 9px,
+      transparent 10px
+    ),
+    /* knob at the right end */
+    radial-gradient(
+      circle at calc(100% - 15px) 50%,
+      #F0D9A0 0 4px,
+      #8C6A35 5px 9px,
+      transparent 10px
+    ),
+    /* the round wooden rod */
+    linear-gradient(
+      180deg,
+      var(--rod-dark) 0%,
+      var(--rod-mid) 32%,
+      var(--rod-shine) 50%,
+      var(--rod-mid) 68%,
+      var(--rod-dark) 100%
+    );
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+}
+
+.block-container::before {
+  top: -15px;
+}
+
+.block-container::after {
+  bottom: -15px;
+}
+
+/* ---------- Typography ---------- */
+
+.stApp {
+  font-family: "EB Garamond", "Frank Ruhl Libre",
+    Georgia, serif;
+  color: var(--ink);
+}
+
+.stApp p,
+.stApp li,
+.stApp label,
+.stMarkdown {
+  font-family: "EB Garamond", "Frank Ruhl Libre",
+    Georgia, serif;
+  color: var(--ink);
+  font-size: 1.12rem;
+}
+
+.stApp h1,
+.stApp h2,
+.stApp h3 {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--rubric);
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Widgets on vellum ---------- */
+
+[data-baseweb="input"],
+[data-baseweb="base-input"] {
+  background: transparent !important;
+  border-color: var(--gold) !important;
+}
+
+.stTextInput input {
+  background: rgba(255, 248, 230, 0.55) !important;
+  color: var(--ink) !important;
+  caret-color: var(--rubric);
+  font-family: "EB Garamond", "Frank Ruhl Libre",
+    serif !important;
+  font-size: 1.3rem !important;
+  /* Hebrew types right-to-left */
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+[data-testid="stExpander"] details {
+  background: rgba(255, 248, 230, 0.35);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+}
+
+[data-testid="stExpander"] summary p {
+  font-style: italic;
+}
+
+/* ---------- Scroll elements ---------- */
+
+.scroll-title {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--rubric);
+  font-size: 2.4rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+.scroll-sub {
+  text-align: center;
+  font-style: italic;
+  color: var(--ink-soft);
+  margin: 0.2rem 0 0.6rem;
+}
+
+.ornament {
+  text-align: center;
+  color: var(--gold);
+  font-size: 1.4rem;
+  letter-spacing: 0.6em;
+  margin: 1rem 0;
+}
+
+.section-head {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--rubric);
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  padding: 0.3rem 0;
+  margin: 1.4rem 0 0.8rem;
+}
+
+.he {
+  font-family: "Frank Ruhl Libre", "David Libre",
+    serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+.gr {
+  font-family: "EB Garamond", serif;
+}
+
+.script-line {
+  font-size: 2.6rem;
+  text-align: center;
+  color: var(--ink);
+  line-height: 1.4;
+  margin: 0.3rem 0;
+}
+
+/* ---------- Interlinear letter table ---------- */
+
+.interlinear {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.6rem 0;
+}
+
+.cell {
+  min-width: 3.3rem;
+  padding: 0.3rem 0.25rem 0.35rem;
+  text-align: center;
+  border-bottom: 1px solid var(--gold);
+  border-radius: 3px;
+}
+
+.glyph {
+  font-family: "Frank Ruhl Libre", "EB Garamond",
+    serif;
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.lname {
+  font-variant: small-caps;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  direction: ltr;
+}
+
+.val {
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  color: var(--rubric);
+  font-size: 0.95rem;
+}
+
+.gap {
+  width: 1.2rem;
+}
+
+/* Letters that match their mirror */
+.cell.mirror {
+  background: rgba(156, 122, 60, 0.18);
+  box-shadow: inset 0 -3px 0 var(--gold);
+}
+
+/* Middle letter of an odd count */
+.cell.axis {
+  outline: 1px dashed var(--rubric);
+}
+
+/* ---------- Totals and notices ---------- */
+
+.total {
+  text-align: center;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.total-label {
+  font-variant: small-caps;
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+}
+
+.total-num {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--rubric);
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+.banner {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--rubric);
+  text-align: center;
+  border: 3px double var(--rubric);
+  padding: 0.5rem;
+  margin: 0.8rem 0;
+}
+
+.note {
+  text-align: center;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 640px) {
+  .block-container,
+  [data-testid="stMainBlockContainer"] {
+    margin: 2.5rem 0.6rem 3rem;
+    padding: 3.5rem 1.2rem 3.5rem;
+  }
+
+  .block-container::before,
+  .block-container::after {
+    left: -10px;
+    right: -10px;
+  }
+
+  .scroll-title {
+    font-size: 1.8rem;
+  }
+
+  .script-line {
+    font-size: 2rem;
+  }
+
+  .cell {
+    min-width: 2.7rem;
+  }
+
+  .glyph {
+    font-size: 1.6rem;
+  }
+}
