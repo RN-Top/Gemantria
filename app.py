@@ -1,19 +1,22 @@
 """Gematria Oracle: the scroll page.
 
-This step: spelling, letter table,
-standard totals, Hippukh reversal and
-palindrome check. Full cipher suite and
-Sefaria come next.
+Spelling, six measures, Hippukh,
+scripture witnesses, and the Pardes.
 """
 
 import streamlit as st
 
+from api.tanakh_books import SCOPES
 from ciphers import hippukh as HP
 from ciphers.sofit import clean_hebrew
 from styles import render as R
 from styles.loader import load_scroll
 from transliteration.en_to_gr import prepare_greek
 from transliteration.en_to_he import prepare_hebrew
+from views import readings
+from views import scripture
+from views.index_cache import load_index
+from views.pardes import show_pardes
 
 st.set_page_config(
     page_title="Gematria Oracle",
@@ -43,6 +46,7 @@ phrase = st.text_input(
     " original script)",
 )
 
+style = "hebraic"
 if script == "Hebrew":
     style = st.radio(
         "Spelling style",
@@ -52,6 +56,10 @@ if script == "Hebrew":
     auto, segs = prepare_hebrew(phrase, style)
 else:
     auto, segs = prepare_greek(phrase)
+
+scope = st.selectbox(
+    "Books to search", list(SCOPES)
+)
 
 if not phrase:
     show(R.note("Write a name to unroll"
@@ -76,44 +84,53 @@ if script == "Hebrew":
 else:
     fixed, _ = prepare_greek(fixed)
 
+if not fixed.strip():
+    show(R.note("No letters to read yet."))
+    st.stop()
+
 rev = HP.reverse_text(fixed, script)
-hits, axis = HP.mirror_positions(fixed, script)
 
-# ----- Forward reading -----
-show(R.section("Forward Reading"))
-show(R.script_line(fixed, script))
-show(R.interlinear(fixed, script, hits, axis))
-show(R.total(
-    "Standard value",
-    R.total_of(fixed, script),
-))
+with st.spinner("Gathering the scrolls"
+                " (first time takes a minute)…"):
+    index = load_index(scope)
+words = index[0]
 
-# ----- Hippukh: reversed reading -----
-show(R.section("Hippukh · Reversed Reading"))
-show(R.script_line(rev, script))
-show(R.interlinear(rev, script, hits, axis))
-show(R.total(
-    "Standard value",
-    R.total_of(rev, script),
-))
+readings.letters(fixed, rev, script)
 
-# ----- Symmetry -----
-show(R.section("Mirror Symmetry"))
-if HP.is_palindrome(fixed, script):
-    show(R.banner(
-        "Palindrome: it reads the same"
-        " in both directions"
-    ))
-pairs = HP.mirror_pairs(fixed, script)
-same = sum(1 for p in pairs if p[4])
-if pairs:
-    show(R.note(
-        f"{same} of {len(pairs)} letter pairs"
-        " mirror each other (shaded in gold)."
-    ))
-show(R.note(
-    "Semordnilap check (reversed words"
-    " found in the lexicon) arrives with"
-    " the Sefaria step."
-))
+if script == "Hebrew":
+    fwd, back = readings.hebrew_ciphers(fixed, rev)
+    sym = readings.symmetry(
+        fixed, script, lambda w: w in words
+    )
+    wit = scripture.show_hebrew(
+        fixed, fwd, scope, index
+    )
+else:
+    fwd, back = readings.greek_ciphers(fixed, rev)
+    sym = readings.symmetry(fixed, script)
+    wit = scripture.show_greek(
+        fwd["isopsephy"], scope, index
+    )
+
+source = "typed in the original script"
+if segs:
+    source = (
+        f"transliterated from English"
+        f" ({style} style), checked by the user"
+    )
+
+evidence = {
+    "input": phrase,
+    "script": script,
+    "spelling": fixed,
+    "spelling_source": source,
+    "reversed": rev,
+    "totals_forward": fwd,
+    "totals_reversed": back,
+    "symmetry": sym,
+    "books_searched": scope,
+}
+evidence.update(wit)
+
+show_pardes(evidence, f"{script}|{fixed}|{scope}")
 show(R.ornament())

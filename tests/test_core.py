@@ -6,7 +6,11 @@
 from ciphers.hebrew_letters import KATAN
 from ciphers.hebrew_letters import ORDINAL
 from ciphers.hebrew_letters import STANDARD
+from api.interpret import _parse
+from api.tanakh_index import book_url
+from api.tanakh_index import clean_verse
 from ciphers import hippukh as HP
+from ciphers import methods as M
 from ciphers.greek_letters import VALUES
 from ciphers.sofit import apply_sofit
 from ciphers.sofit import clean_hebrew
@@ -77,6 +81,35 @@ def test_hippukh():
     assert found == [("בר", "רב")]
 
 
+def test_methods():
+    t = M.all_totals("שלום")
+    assert t["hechrachi"] == 376
+    assert t["gadol"] == 936
+    assert t["katan"] == 16
+    assert t["siduri"] == 52
+    # Atbash: ש->ב ל->כ ו->פ ם->י
+    assert M.swapped_text("שלום", "atbash") == "בכפי"
+    assert t["atbash"] == 2 + 20 + 80 + 10
+    assert M.digital_root(376) == 7
+    assert M.greek_total("ιησους") == 888
+
+
+def test_index_helpers():
+    v = "בְּרֵאשִׁ֖ית בָּרָ֣א {פ}<br>"
+    assert clean_verse(v) == "בראשית ברא"
+    url = book_url("Prophets", "I Samuel")
+    assert url.endswith(
+        "Prophets/I%20Samuel/Hebrew/"
+        "Tanach%20with%20Text%20Only.json"
+    )
+
+
+def test_parse():
+    d = _parse('x {"peshat": "a", "sod": "b"} y')
+    assert d["peshat"] == "a"
+    assert d["remez"] == ""
+
+
 if __name__ == "__main__":
     test_tables()
     test_swaps()
@@ -84,4 +117,7 @@ if __name__ == "__main__":
     test_hebrew_names()
     test_greek()
     test_hippukh()
+    test_methods()
+    test_index_helpers()
+    test_parse()
     print("All checks passed.")

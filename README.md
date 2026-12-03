@@ -17,25 +17,38 @@ gematria-oracle/
 │   ├── sofit.py            finals, niqqud
 │   ├── substitution_maps.py  Atbash, Albam
 │   ├── greek_letters.py    isopsephy
-│   └── hippukh.py          reversal, mirrors
+│   ├── hippukh.py          reversal, mirrors
+│   └── methods.py          the six ciphers
 ├── transliteration/
 │   ├── __init__.py
 │   ├── en_to_he_rules.py   spelling rules
 │   ├── en_to_he.py         Hebrew engine
 │   └── en_to_gr.py         Greek engine
 ├── api/
-│   └── __init__.py         Sefaria (next)
+│   ├── __init__.py
+│   ├── sefaria.py          lexicon, verses
+│   ├── tanakh_books.py     the 39 books
+│   ├── tanakh_index.py     word-value index
+│   ├── prompt.py           Pardes instructions
+│   └── interpret.py        Claude API call
+├── views/
+│   ├── __init__.py
+│   ├── index_cache.py      caching
+│   ├── readings.py         letters, ciphers
+│   ├── scripture.py        witnesses
+│   └── pardes.py           four sections
 ├── styles/
 │   ├── __init__.py
 │   ├── scroll.css          parchment theme
 │   ├── loader.py           injects the CSS
-│   └── render.py           HTML pieces
+│   ├── render.py           HTML pieces
+│   └── tables.py           tables, Pardes
 └── tests/
     ├── __init__.py
     └── test_core.py
 ```
 
-## Methods (planned suite)
+## Methods
 
 - Mispar Hechrachi: standard 1–400
 - Mispar Gadol: finals 500–900
@@ -69,6 +82,32 @@ Two styles are offered:
 
 Geresh (׳) marks a sound change only.
 It has no number value.
+
+## Scripture search
+
+Sefaria's API cannot search by number, so
+the app downloads the plain Hebrew Tanakh
+from Sefaria's public export the first time
+a scope is chosen (Torah, Torah + Prophets,
+or the whole Tanakh), values every word,
+and caches it. Lexicon entries and English
+verses come from the Sefaria API (free,
+no key).
+
+## Pardes interpretation
+
+The four sections are written by Claude
+from the evidence on the scroll. Add your
+key in Streamlit Cloud under
+App settings → Secrets:
+
+```
+ANTHROPIC_API_KEY = "sk-ant-..."
+```
+
+Optional: `ANTHROPIC_MODEL` to pick a
+different model. Never put the key in
+GitHub.
 
 ## Run
 
