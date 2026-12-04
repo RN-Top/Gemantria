@@ -1533,3 +1533,29 @@ header[data-testid="stHeader"] {
     text-align: left;
   }
 }
+
+/* Start over: a plain button, not a seal */
+.st-key-test_clear {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.st-key-test_clear button {
+  width: auto !important;
+  height: auto !important;
+  border-radius: 4px !important;
+  background: rgba(255, 248, 230, 0.7) !important;
+  border: 2px solid var(--gold) !important;
+  box-shadow: none !important;
+  padding: 0.3rem 0.9rem !important;
+}
+
+.st-key-test_clear button::after {
+  display: none;
+}
+
+.st-key-test_clear button p {
+  color: var(--rubric) !important;
+  text-shadow: none !important;
+  font-size: 0.9rem !important;
+}

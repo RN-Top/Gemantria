@@ -240,11 +240,19 @@ def number_mode():
         value=666, step=1,
         key="search_number",
     ))
+    show_finds(target, "search")
+
+
+def show_finds(target, prefix, history=True):
+    """Everything that counts to target.
+    prefix keeps widget keys apart when
+    used on two tabs.
+    """
     label = st.radio(
         "Way of counting",
         list(METHODS),
         horizontal=True,
-        key="search_method",
+        key=f"{prefix}_method",
     )
     method = METHODS[label]
     with st.spinner("Counting the names…"):
@@ -252,10 +260,11 @@ def number_mode():
     groups = index.get(target, {})
     found = False
 
-    for name, alpha, sp, v, note in claims():
-        if v == target:
-            found = True
-            show(R.banner(f"{name}: {sp} = {v}"))
+    if history:
+        for name, alpha, sp, v, note in claims():
+            if v == target:
+                found = True
+                show(R.banner(f"{name}: {sp} = {v}"))
 
     titles = [
         ("bible", "Names from the Bible"),
@@ -269,11 +278,17 @@ def number_mode():
             show(R.section(title))
             show(_name_chips(rows))
 
-    full = _full_names(index, target)
+    full = _full_names(index, target, limit=200)
     if full:
         found = True
         show(R.section("Full names"))
-        show(_name_chips(full))
+        show(_name_chips(full[:30]))
+        if len(full) > 30:
+            with st.expander(
+                f"Show more full names"
+                f" ({len(full) - 30} more)"
+            ):
+                show(_name_chips(full[30:], limit=200))
 
     if method != "greek":
         with st.spinner("Searching the Torah (the"
@@ -295,8 +310,8 @@ def number_mode():
         show(R.note(
             "Under each English name is the"
             " Hebrew spelling that reaches the"
-            " number. To read one, switch to"
-            " Name to number above and type it."
+            " number. To get a reading for one,"
+            " type it on the Your Reading tab."
         ))
     else:
         show(R.note("Nothing reaches this number"

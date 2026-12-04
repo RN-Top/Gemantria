@@ -12,6 +12,7 @@ from styles import render as R
 from transliteration.en_to_gr import prepare_greek
 from transliteration.variants import hebrew_spellings
 from views.claims import claims
+from views.search_page import show_finds
 
 
 def show(html):
@@ -83,6 +84,23 @@ def _table(rows):
     return "".join(out)
 
 
+def _clear():
+    st.session_state["test_name"] = ""
+    st.session_state["test_target"] = 666
+
+
+def finds():
+    show(R.section("The 666s"))
+    show(R.note(
+        "Everything that counts to 666: words"
+        " of the Torah, Bible names, and"
+        " common first, last and full names."
+        " Each way of counting finds"
+        " different ones."
+    ))
+    show_finds(666, "six", history=False)
+
+
 def tester():
     show(R.section("Test Any Name"))
     show(R.note(
@@ -91,6 +109,11 @@ def tester():
         " differently. So this tries them all"
         " and shows how many reach the number."
     ))
+    st.button(
+        "Start over",
+        on_click=_clear,
+        key="test_clear",
+    )
     name = st.text_input(
         "Name to test",
         placeholder="e.g. Nero, or any name",
@@ -120,5 +143,6 @@ def tester():
 
 
 def run():
-    history()
+    finds()
     tester()
+    history()
