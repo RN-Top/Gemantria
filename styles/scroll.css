@@ -1722,3 +1722,47 @@ header[data-testid="stHeader"] {
   font-size: 0.95rem;
   color: var(--ink-soft);
 }
+
+/* ---------- Signs tab ---------- */
+
+.sign {
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  background: rgba(255, 248, 230, 0.5);
+  padding: 0.7rem 0.9rem;
+  margin: 0.8rem 0;
+}
+
+.sign-tag {
+  display: inline-block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--rubric);
+  border: 1px solid var(--rubric);
+  border-radius: 999px;
+  padding: 0 0.5rem;
+}
+
+.sign-head a {
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--ink) !important;
+  text-decoration: none;
+}
+
+.sign-meta {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.3rem;
+}
+
+.sign p {
+  font-size: 1.05rem !important;
+  margin: 0.25rem 0;
+}
+
+.sign-reflect {
+  font-style: italic;
+}

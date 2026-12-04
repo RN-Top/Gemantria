@@ -15,6 +15,7 @@ from ciphers.letter_lore import lore
 from ciphers.roman import roman_total
 from data.names import BIBLE
 from api.prompt import VOICES
+from api.signs import _collect
 from search.name_index import build
 from search.name_index import gloss
 from search import lexicon as L
@@ -242,6 +243,20 @@ def test_lexicon_and_remez():
     assert g["περιστερα"] == g["αω"] == 801
 
 
+def test_signs_collect():
+    blocks = [
+        {"type": "text", "text": "searching"},
+        {"type": "web_search_tool_result", "content": [
+            {"type": "web_search_result",
+             "url": "https://a.org/x", "title": "A"}]},
+        {"type": "text", "text": '{"stories": '},
+        {"type": "text", "text": "[]}"},
+    ]
+    results, text = _collect(blocks)
+    assert results[0]["url"] == "https://a.org/x"
+    assert text == '{"stories": []}'
+
+
 if __name__ == "__main__":
     test_tables()
     test_swaps()
@@ -259,4 +274,5 @@ if __name__ == "__main__":
     test_new_ciphers()
     test_name_rules()
     test_lexicon_and_remez()
+    test_signs_collect()
     print("All checks passed.")

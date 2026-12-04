@@ -13,6 +13,7 @@ from views import codes_page
 from views import number_page
 from views import reading_page
 from views import search_page
+from views import signs_page
 
 st.set_page_config(
     page_title="Gematria Oracle",
@@ -32,12 +33,11 @@ show(R.title(
     " What does your name count to?",
 ))
 
-tab_read, tab_num, tab_666, tab_codes, tab_how = (
-    st.tabs([
-        "Your Reading", "Any Name", "666",
-        "Scripture Codes", "How It Works",
-    ])
-)
+(tab_read, tab_num, tab_666, tab_signs,
+ tab_codes, tab_how) = st.tabs([
+    "Your Reading", "Any Name", "666", "Signs",
+    "Scripture Codes", "How It Works",
+])
 
 # The other tabs are drawn first: the
 # reading tab may end early with "return".
@@ -46,6 +46,9 @@ with tab_num:
 
 with tab_666:
     number_page.run()
+
+with tab_signs:
+    signs_page.run()
 
 with tab_codes:
     codes_page.run()
