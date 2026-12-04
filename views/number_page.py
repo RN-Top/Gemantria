@@ -200,6 +200,7 @@ def _evidence(n):
     found = _index("hechrachi").get(n, {})
     ws = _words(n)
     ev = {
+        "number": n,
         "seeker_input": f"the number {n}",
         "seeker_question": (
             f"What does {n} mean, read the old"

@@ -1797,3 +1797,10 @@ header[data-testid="stHeader"] {
   color: var(--ink-soft);
   margin-left: 0.6rem;
 }
+
+/* Save buttons for pictures share the
+   download look */
+[data-testid="stCode"] pre {
+  background: rgba(255, 248, 230, 0.7) !important;
+  border: 1px solid var(--gold);
+}

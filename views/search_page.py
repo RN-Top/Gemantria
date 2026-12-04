@@ -21,6 +21,7 @@ from transliteration.variants import hebrew_spellings
 from search.name_index import METHODS
 from search.name_index import build
 from views.claims import claims
+from views.save import card_png
 
 # group key, heading, how many to show
 GROUPS = [
@@ -162,6 +163,28 @@ def _shares(std):
     render_groups(std, "hechrachi")
 
 
+def _picture(name, spelling, std):
+    """Parchment card: name, Hebrew, number,
+    and the Bible word that shares it."""
+    from search import lexicon as L
+    from search.name_index import gloss
+    pool = [w for w in L.meaningful(
+        L.by_value("hechrachi").get(std, []))
+        if w["he"] != spelling]
+    he = say = meaning = ""
+    if pool:
+        w = pool[0]
+        he, say, meaning = w["he"], w["say"], gloss(w, 40)
+    st.download_button(
+        "Save as picture",
+        data=card_png(name, spelling, std, he, say, meaning,
+                      label="SHARES ITS NUMBER WITH"),
+        file_name=f"Gematria - {''.join(c for c in name if c.isalnum() or c == ' ')[:40] or 'name'}.jpg",
+        mime="image/jpeg",
+        key=f"any_png_{name}_{spelling}",
+    )
+
+
 def name_mode():
     name = st.text_input(
         "Any name: yours, a friend's,"
@@ -175,6 +198,7 @@ def name_mode():
     if not spelling.strip():
         return
     std = _numbers(name, spelling)
+    _picture(name, spelling, std)
     _shares(std)
 
     st.button(

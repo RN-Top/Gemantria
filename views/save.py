@@ -11,6 +11,7 @@ import streamlit as st
 from api.interpret import SECTIONS
 from styles import tables as T
 from styles.loader import CSS_FILE
+from styles.card import make_card
 from styles.loader import FONTS
 
 # Extra rules for the saved page only
@@ -126,8 +127,52 @@ def build_text(reading, ev):
     return "\n".join(lines)
 
 
+@st.cache_data(show_spinner=False, max_entries=64)
+def card_png(name, hebrew, number, word_he, word_say,
+             word_meaning, label="THE WORD OF YOUR READING"):
+    """The picture, made once per name."""
+    word = {"he": word_he, "say": word_say,
+            "meaning": word_meaning}
+    return make_card(name, hebrew, number, word, label=label)
+
+
+def _card_number(ev):
+    if ev.get("number"):
+        return ev["number"]
+    totals = ev.get("totals_forward", {})
+    return totals.get("hechrachi") or totals.get("isopsephy") or 0
+
+
+def share_link(name):
+    """A link that opens the app on this name."""
+    from urllib.parse import quote
+    try:
+        host = st.context.headers.get("Host", "")
+    except Exception:
+        host = ""
+    host = host or "gemantria.streamlit.app"
+    return f"https://{host}/?name={quote(name)}"
+
+
 def save_buttons(reading, ev, key):
     phrase = ev.get("seeker_input", "")
+    kw = reading.get("key_word", {})
+    st.download_button(
+        "Save as picture",
+        data=card_png(
+            phrase.replace("the number ", ""),
+            ev.get("spelling", ""),
+            _card_number(ev),
+            kw.get("hebrew", ""), kw.get("say", ""),
+            kw.get("meaning", ""),
+        ),
+        file_name=_file_name(phrase, "jpg"),
+        mime="image/jpeg",
+        key=f"save_png_{key}",
+        help="A parchment card with the name,"
+        " its Hebrew, its number and the word"
+        " of the reading.",
+    )
     st.download_button(
         "Save this reading (scroll page)",
         data=build_html(reading, ev),
@@ -145,3 +190,6 @@ def save_buttons(reading, ev, key):
         mime="text/plain",
         key=f"save_txt_{key}",
     )
+    if not phrase.startswith("the number "):
+        st.caption("Share this name (tap to copy):")
+        st.code(share_link(phrase), language=None)

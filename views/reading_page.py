@@ -29,7 +29,19 @@ def show(html):
     st.markdown(html, unsafe_allow_html=True)
 
 
+def _from_link():
+    """A shared link (?name=...) fills the name
+    box once, the first time the page opens."""
+    try:
+        name = st.query_params.get("name", "")
+    except Exception:
+        name = ""
+    if name and "phrase" not in st.session_state:
+        st.session_state["phrase"] = name
+
+
 def run():
+    _from_link()
 
     phrase = st.text_input(
         "1. Your name, or any word",
