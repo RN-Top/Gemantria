@@ -127,9 +127,10 @@ def pardes_reading(evidence, api_key,
         "system": SYSTEM + VOICES.get(voice, "")
         + "\n\nDeliver the reading by calling"
         " write_reading.",
+        # Offered, not forced: some models refuse
+        # a forced tool choice.
         "tools": [READING_TOOL],
-        "tool_choice": {"type": "tool",
-                        "name": "write_reading"},
+        "tool_choice": {"type": "auto"},
         "messages": [{
             "role": "user",
             "content": build_evidence(evidence),
@@ -145,6 +146,19 @@ def pardes_reading(evidence, api_key,
             URL, json=body,
             headers=headers, timeout=timeout,
         )
+        if r.status_code == 400 and "tool" in r.text:
+            # The model will not take the form:
+            # ask again for plain JSON instead.
+            body.pop("tools", None)
+            body.pop("tool_choice", None)
+            body["system"] = body["system"].replace(
+                "\n\nDeliver the reading by calling"
+                " write_reading.", ""
+            )
+            r = requests.post(
+                URL, json=body,
+                headers=headers, timeout=timeout,
+            )
     except requests.RequestException as e:
         raise InterpretError(str(e)) from e
     if r.status_code != 200:

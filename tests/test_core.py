@@ -338,7 +338,24 @@ def test_reading_reply():
             return Fake(form)
         I.requests.post = spy
         I.pardes_reading({}, "key")
-        assert sent["tool_choice"]["name"] == "write_reading"
+        assert sent["tool_choice"] == {"type": "auto"}
+
+        # a 400 about tools retries without them
+        calls = []
+
+        class Refused(Fake):
+            status_code = 400
+            text = "tool_choice not supported"
+
+        def picky(url, json=None, **k):
+            calls.append(dict(json))
+            if "tools" in json:
+                return Refused({})
+            return Fake(broken)
+        I.requests.post = picky
+        out = I.pardes_reading({}, "key")
+        assert len(calls) == 2 and "tools" not in calls[1]
+        assert out["title"] == "T"
     finally:
         I.requests.post = real
 
