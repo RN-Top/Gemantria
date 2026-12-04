@@ -46,16 +46,16 @@ def run():
     with st.expander("More options"):
         script = st.radio(
             "Alphabet",
-            key="alphabet",
             ["Hebrew", "Greek"],
+            key="alphabet",
             horizontal=True,
             help="Greek counts the same way, used"
             " in early Christian texts.",
         )
         style = st.radio(
             "How to spell English names",
-            key="style",
             ["modern", "hebraic"],
+            key="style",
             horizontal=True,
             help="modern: the standard way"
             " Israelis spell English names"
@@ -66,8 +66,8 @@ def run():
         )
         scope = st.selectbox(
             "Books to search",
-            key="scope",
             list(SCOPES),
+            key="scope",
             help="More books find more matches but"
             " take longer the first time.",
         )
