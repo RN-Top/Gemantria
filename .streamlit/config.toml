@@ -1,0 +1,13 @@
+# Always use the light parchment theme,
+# even when a phone is in dark mode.
+[theme]
+base = "light"
+primaryColor = "#7A1C1C"
+backgroundColor = "#EFE4C8"
+secondaryBackgroundColor = "#E6D5B0"
+textColor = "#2B1D0E"
+font = "serif"
+
+# Keep Streamlit's own toolbar small
+[client]
+toolbarMode = "minimal"
