@@ -1440,3 +1440,96 @@ header[data-testid="stHeader"] {
   font-family: "Cinzel", Georgia, serif;
   color: var(--rubric);
 }
+
+/* ---------- Old-voice readings ---------- */
+
+/* A darker leaf with faint ruled lines,
+   like a scribe's prepared page */
+.pardes.old-voice,
+.counsel.old-voice {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 1.95rem,
+      rgba(122, 28, 28, 0.08) 1.95rem 2rem
+    ),
+    rgba(214, 190, 140, 0.25);
+  border-left: 2px solid rgba(122, 28, 28, 0.45);
+  border-right: 2px solid rgba(122, 28, 28, 0.45);
+  padding: 0.6rem 0.9rem;
+}
+
+.pardes.old-voice .pardes-body p {
+  text-align: justify;
+  hyphens: auto;
+  font-size: 1.2rem;
+  line-height: 2rem;
+  color: #24170A;
+}
+
+/* Gold-framed initial instead of plain red */
+.pardes.old-voice .pardes-body p:first-child::first-letter {
+  font-size: 2.4rem;
+  line-height: 1;
+  padding: 0.25rem 0.4rem;
+  margin: 0.2rem 0.5rem 0 0;
+  color: #F3DC9A;
+  background: radial-gradient(
+    circle at 30% 25%,
+    #A33030,
+    var(--rubric) 60%,
+    #4D1010
+  );
+  border: 2px double #C9A24E;
+}
+
+.reading-head.old-voice .reading-title::before,
+.reading-head.old-voice .reading-title::after {
+  content: " ❧ ";
+  color: var(--gold);
+}
+
+.reading-head.old-voice .reading-opening {
+  font-style: italic;
+}
+
+.counsel.old-voice {
+  border: 3px double var(--rubric);
+}
+
+.counsel.old-voice p {
+  font-style: italic;
+  text-align: center;
+}
+
+/* Plain button (not a seal) for sending
+   a name to the reading */
+.st-key-search_send {
+  display: flex;
+  justify-content: center;
+}
+
+.st-key-search_send button {
+  width: auto !important;
+  height: auto !important;
+  border-radius: 4px !important;
+  background: rgba(255, 248, 230, 0.7) !important;
+  border: 2px solid var(--gold) !important;
+  box-shadow: none !important;
+  padding: 0.4rem 1rem !important;
+}
+
+.st-key-search_send button::after {
+  display: none;
+}
+
+.st-key-search_send button p {
+  color: var(--rubric) !important;
+  text-shadow: none !important;
+}
+
+@media (max-width: 640px) {
+  .pardes.old-voice .pardes-body p {
+    text-align: left;
+  }
+}

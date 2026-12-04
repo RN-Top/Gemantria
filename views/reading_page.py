@@ -33,6 +33,7 @@ def run():
     phrase = st.text_input(
         "1. Your name, or any word",
         placeholder="e.g. Sarah, David, hope",
+        key="phrase",
     )
     question = st.text_input(
         "Your question (optional)",

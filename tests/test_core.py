@@ -13,6 +13,9 @@ from ciphers import hippukh as HP
 from ciphers import methods as M
 from ciphers.letter_lore import lore
 from ciphers.roman import roman_total
+from data.names import BIBLE
+from search.number_search import search
+from api.prompt import VOICES
 from transliteration.variants import defective
 from transliteration.variants import hebrew_spellings
 from ciphers.greek_letters import VALUES
@@ -145,6 +148,20 @@ def test_666():
     assert sp[0][0] == "נרון קסר"
 
 
+def test_number_search():
+    r = search(26, "hechrachi")
+    assert r["history"] == [] or r["history"]
+    r = search(345, "hechrachi")
+    assert ("Moses", "משה") in r["bible"]
+    r = search(14, "hechrachi")
+    assert ("David", "דוד") in r["bible"]
+    for en, he in BIBLE:
+        assert he.strip(), en
+    r = search(666, "greek")
+    assert r["bible"] == []
+    assert set(VOICES) == {"clear", "talmud", "kabbalah"}
+
+
 if __name__ == "__main__":
     test_tables()
     test_swaps()
@@ -157,4 +174,5 @@ if __name__ == "__main__":
     test_parse()
     test_lore_and_classics()
     test_666()
+    test_number_search()
     print("All checks passed.")

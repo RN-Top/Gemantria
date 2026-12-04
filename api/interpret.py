@@ -9,6 +9,7 @@ import json
 import requests
 
 from api.prompt import SYSTEM
+from api.prompt import VOICES
 from api.prompt import build_evidence
 
 URL = "https://api.anthropic.com/v1/messages"
@@ -54,7 +55,8 @@ def _parse(text):
 
 def pardes_reading(evidence, api_key,
                    model=DEFAULT_MODEL,
-                   timeout=120):
+                   timeout=150,
+                   voice="clear"):
     """Returns the reading as a dict:
     title, key_verse, opening, the four
     layers, counsel, caution.
@@ -63,7 +65,7 @@ def pardes_reading(evidence, api_key,
     body = {
         "model": model,
         "max_tokens": 4000,
-        "system": SYSTEM,
+        "system": SYSTEM + VOICES.get(voice, ""),
         "messages": [{
             "role": "user",
             "content": build_evidence(evidence),

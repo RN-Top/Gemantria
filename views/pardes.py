@@ -9,6 +9,8 @@ from api.interpret import DEFAULT_MODEL
 from api.interpret import SECTIONS
 from api.interpret import InterpretError
 from api.interpret import pardes_reading
+from api.prompt import VOICE_LABELS
+from api.prompt import VOICE_NOTES
 from styles import render as R
 from styles import tables as T
 from views.save import save_buttons
@@ -25,16 +27,30 @@ def _secret(name, default=None):
         return default
 
 
-def _draw(reading, evidence, key):
-    show(T.reading_header(
+def _old(html, voice):
+    """Mark a block for the manuscript look."""
+    if voice == "clear" or not html:
+        return html
+    return html.replace(
+        '<div class="', '<div class="old-voice ', 1
+    )
+
+
+def _draw(reading, evidence, key, voice="clear"):
+    def show_v(html):
+        show(_old(html, voice))
+
+    show_v(T.reading_header(
         reading["title"] or "Your Reading",
         reading["opening"],
     ))
-    show(T.key_word(reading["key_word"]))
-    show(T.key_verse(reading["key_verse"]))
+    show_v(T.key_word(reading["key_word"]))
+    show_v(T.key_verse(reading["key_verse"]))
     for name in SECTIONS:
-        show(T.pardes_section(name, reading[name]))
-    show(T.counsel(reading["counsel"]))
+        show_v(T.pardes_section(name, reading[name]))
+    show_v(T.counsel(reading["counsel"]))
+    if voice in VOICE_NOTES:
+        show(R.note(VOICE_NOTES[voice]))
     if reading["caution"]:
         show(R.note(reading["caution"]))
     save_buttons(reading, evidence, key)
@@ -52,11 +68,19 @@ def show_reading(evidence, key):
         ))
         return
 
+    label = st.radio(
+        "Voice of the reading",
+        list(VOICE_LABELS),
+        key="voice",
+    )
+    voice = VOICE_LABELS[label]
+    key = f"{key}|{voice}"
+
     store = st.session_state.setdefault(
         "readings", {}
     )
     if key in store:
-        _draw(store[key], evidence, key)
+        _draw(store[key], evidence, key, voice)
         return
 
     show(R.note("Tap the seal for your reading."))
@@ -67,7 +91,8 @@ def show_reading(evidence, key):
                     " (about 30 seconds)"):
         try:
             store[key] = pardes_reading(
-                evidence, api_key, model
+                evidence, api_key, model,
+                voice=voice,
             )
         except InterpretError as e:
             st.error(
@@ -75,4 +100,4 @@ def show_reading(evidence, key):
                 f" Details: {e}"
             )
             return
-    _draw(store[key], evidence, key)
+    _draw(store[key], evidence, key, voice)

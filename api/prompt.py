@@ -143,3 +143,82 @@ def build_evidence(ev):
         "Evidence for this reading:\n"
         + json.dumps(ev, ensure_ascii=False, indent=1)
     )
+
+
+# Extra instructions for the old voices.
+# The rules above still hold in full.
+VOICES = {
+    "clear": "",
+    "talmud": """
+
+VOICE OVERRIDE: THE TALMUDIC SAGE.
+Write the whole reading as an unnamed \
+sage of the Talmud teaching a student, in \
+the manner of good English translations \
+of the Talmud and the Midrash (around \
+500 AD):
+- Open with "Come and see."
+- Reason by question and answer: "And if \
+you ask... the answer is...", "What is \
+the meaning of...?", "From here we \
+learn...", "Another interpretation:".
+- Short, weighty sentences. Proof from \
+verses: "as it is written".
+- Do not name or quote any real sage \
+except as the list above allows. The \
+speaker is unnamed.
+- Close the counsel with a blessing: \
+"May it be His will that..."
+- Still explain every Hebrew word and \
+number in plain words for a modern \
+reader, briefly, inside the flow.
+- The modern-word ban still applies.""",
+    "kabbalah": """
+
+VOICE OVERRIDE: THE MEDIEVAL KABBALIST.
+Write the whole reading as an unnamed \
+Kabbalist of 13th-century Spain, in the \
+manner of good English translations of \
+the Zohar:
+- Open with "Come and see" or "Happy is \
+the portion of the one who...".
+- Images of light hidden and revealed, \
+the upper and lower worlds, the letters \
+as vessels and gates, the crowns of the \
+letters.
+- You may name the sefirot by their \
+Hebrew names with their meaning (Keter, \
+crown; Chokhmah, wisdom; Binah, \
+understanding; Chesed, lovingkindness; \
+Gevurah, strength; Tiferet, beauty; \
+Netzach, endurance; Hod, splendor; \
+Yesod, foundation; Malkhut, kingship), \
+using them as the Zohar does, without \
+inventing fixed links between a sefirah \
+and a number.
+- Long, flowing sentences, but still \
+clear.
+- Do not name or quote any real \
+Kabbalist except as the list above \
+allows. The speaker is unnamed.
+- Close the counsel with "Happy is the \
+one who..." or a blessing.
+- Still explain every Hebrew word and \
+number briefly for a modern reader.
+- The modern-word ban still applies.""",
+}
+
+VOICE_LABELS = {
+    "Clear": "clear",
+    "Talmudic sage (c. 500 AD)": "talmud",
+    "Medieval Kabbalist (1200s)": "kabbalah",
+}
+
+VOICE_NOTES = {
+    "talmud": "Written in the manner of a"
+    " Talmudic sage: a re-creation in that"
+    " style, not a historical text.",
+    "kabbalah": "Written in the manner of a"
+    " medieval Kabbalist: a re-creation in"
+    " that style, not a historical text.",
+}
