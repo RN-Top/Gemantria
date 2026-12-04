@@ -10,8 +10,6 @@ web searches on the API key, about one
 cent each, plus the usual reading cost.
 """
 
-import json
-
 import requests
 
 from api.interpret import DEFAULT_MODEL
@@ -115,14 +113,8 @@ def _collect(blocks):
 
 
 def parse_json(text):
-    start = text.find("{")
-    end = text.rfind("}")
-    if start < 0 or end < start:
-        raise InterpretError("No JSON in the reply")
-    try:
-        return json.loads(text[start:end + 1])
-    except ValueError as e:
-        raise InterpretError("Bad JSON") from e
+    from api.interpret import loads
+    return loads(text)
 
 
 def find_news(topic, api_key, model=DEFAULT_MODEL):
@@ -132,7 +124,7 @@ def find_news(topic, api_key, model=DEFAULT_MODEL):
     """
     body = {
         "model": model,
-        "max_tokens": 6000,
+        "max_tokens": 10000,
         "system": SYSTEM,
         "tools": [{
             "type": "web_search_20250305",

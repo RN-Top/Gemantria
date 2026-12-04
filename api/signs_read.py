@@ -74,7 +74,7 @@ def read_hits(number, stories, evidence, api_key,
     ]
     body = {
         "model": model,
-        "max_tokens": 4000,
+        "max_tokens": 8000,
         "system": SYSTEM,
         "messages": [{
             "role": "user",

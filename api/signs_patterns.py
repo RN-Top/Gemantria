@@ -72,7 +72,7 @@ def read_patterns(patterns, evidence, found, chance,
     }
     body = {
         "model": model,
-        "max_tokens": 4000,
+        "max_tokens": 8000,
         "system": SYSTEM,
         "messages": [{
             "role": "user",

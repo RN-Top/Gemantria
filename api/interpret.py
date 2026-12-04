@@ -22,16 +22,71 @@ class InterpretError(Exception):
     pass
 
 
-def _parse(text):
-    """Pull the JSON object out of a reply."""
+def _s(desc):
+    return {"type": "string", "description": desc}
+
+
+# The reading is returned through this "form":
+# the API fills its fields, so the result is
+# always complete, valid data.
+READING_TOOL = {
+    "name": "write_reading",
+    "description": "Write the finished reading.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "title": _s("a short name for this reading"),
+            "key_word": {
+                "type": "object",
+                "properties": {
+                    "hebrew": _s("the word in Hebrew letters"),
+                    "say": _s("how to pronounce it"),
+                    "meaning": _s("its meaning"),
+                    "value": _s("its number"),
+                    "method": _s("the way of counting"),
+                    "why": _s("one or two sentences"),
+                },
+            },
+            "key_verse": {
+                "type": "object",
+                "properties": {
+                    "ref": _s("from the evidence"),
+                    "hebrew": _s("from the evidence"),
+                    "english": _s("plain English"),
+                },
+            },
+            "opening": _s("2 to 3 sentences"),
+            "peshat": _s("the plain meaning"),
+            "remez": _s("the hint"),
+            "derash": _s("the lesson"),
+            "sod": _s("the secret"),
+            "counsel": _s("2 to 4 sentences"),
+            "caution": _s("one gentle sentence"),
+        },
+        "required": ["title", "opening", "peshat", "remez",
+                     "derash", "sod", "counsel"],
+    },
+}
+
+
+def loads(text):
+    """Lenient JSON: allows line breaks inside
+    strings, which models often write."""
     start = text.find("{")
     end = text.rfind("}")
     if start < 0 or end < start:
         raise InterpretError("No JSON in reply")
     try:
-        data = json.loads(text[start:end + 1])
+        return json.loads(text[start:end + 1], strict=False)
     except ValueError as e:
-        raise InterpretError("Bad JSON") from e
+        raise InterpretError(
+            "The reply was cut off or malformed."
+            " Please try again."
+        ) from e
+
+
+def _clean(data):
+    """Fill in any missing field."""
     for key in SECTIONS + EXTRAS:
         if not isinstance(data.get(key), str):
             data[key] = ""
@@ -53,6 +108,10 @@ def _parse(text):
     return data
 
 
+def _parse(text):
+    return _clean(loads(text))
+
+
 def pardes_reading(evidence, api_key,
                    model=DEFAULT_MODEL,
                    timeout=150,
@@ -64,8 +123,13 @@ def pardes_reading(evidence, api_key,
     """
     body = {
         "model": model,
-        "max_tokens": 4000,
-        "system": SYSTEM + VOICES.get(voice, ""),
+        "max_tokens": 8000,
+        "system": SYSTEM + VOICES.get(voice, "")
+        + "\n\nDeliver the reading by calling"
+        " write_reading.",
+        "tools": [READING_TOOL],
+        "tool_choice": {"type": "tool",
+                        "name": "write_reading"},
         "messages": [{
             "role": "user",
             "content": build_evidence(evidence),
@@ -88,7 +152,18 @@ def pardes_reading(evidence, api_key,
         raise InterpretError(
             f"API error {r.status_code}: {msg}"
         )
-    blocks = r.json().get("content", [])
+    reply = r.json()
+    blocks = reply.get("content", [])
+    for b in blocks:
+        if b.get("type") == "tool_use" and isinstance(
+            b.get("input"), dict
+        ):
+            if reply.get("stop_reason") == "max_tokens":
+                raise InterpretError(
+                    "The reading ran too long and was"
+                    " cut off. Please try again."
+                )
+            return _clean(b["input"])
     text = "".join(
         b.get("text", "")
         for b in blocks

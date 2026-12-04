@@ -298,6 +298,51 @@ def test_patterns():
     assert by_chance(1) == 0
 
 
+def test_reading_reply():
+    """The form reply, and a freehand reply
+    with a line break inside a paragraph (the
+    'Bad JSON' error), both work."""
+    import api.interpret as I
+
+    class Fake:
+        status_code = 200
+        text = ""
+
+        def __init__(self, data):
+            self.data = data
+
+        def json(self):
+            return self.data
+
+    form = {"stop_reason": "tool_use", "content": [
+        {"type": "tool_use", "name": "write_reading",
+         "input": {"title": "T", "peshat": "a\nb",
+                   "remez": "r", "derash": "d",
+                   "sod": "s", "opening": "o",
+                   "counsel": "c"}}]}
+    broken = {"stop_reason": "end_turn", "content": [
+        {"type": "text",
+         "text": '{"title": "T", "peshat": "line one\nline two"}'}]}
+    real = I.requests.post
+    try:
+        I.requests.post = lambda *a, **k: Fake(form)
+        out = I.pardes_reading({}, "key")
+        assert out["title"] == "T" and out["key_word"]["hebrew"] == ""
+        I.requests.post = lambda *a, **k: Fake(broken)
+        out = I.pardes_reading({}, "key")
+        assert out["peshat"] == "line one\nline two"
+        sent = {}
+
+        def spy(url, json=None, **k):
+            sent.update(json)
+            return Fake(form)
+        I.requests.post = spy
+        I.pardes_reading({}, "key")
+        assert sent["tool_choice"]["name"] == "write_reading"
+    finally:
+        I.requests.post = real
+
+
 if __name__ == "__main__":
     test_tables()
     test_swaps()
@@ -318,4 +363,5 @@ if __name__ == "__main__":
     test_signs_collect()
     test_compare()
     test_patterns()
+    test_reading_reply()
     print("All checks passed.")
