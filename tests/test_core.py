@@ -16,6 +16,7 @@ from ciphers.roman import roman_total
 from data.names import BIBLE
 from api.prompt import VOICES
 from api.signs import _collect
+from search.news_terms import score_story
 from search.name_index import build
 from search.name_index import gloss
 from search import lexicon as L
@@ -255,6 +256,20 @@ def test_signs_collect():
     results, text = _collect(blocks)
     assert results[0]["url"] == "https://a.org/x"
     assert text == '{"stories": []}'
+    story = {"key_words": [{"word": "Israel"},
+                           {"word": "summit"}],
+             "numbers": [541]}
+    sc = score_story(story, 541)
+    assert sc["number_hit"]
+    hit = sc["word_hits"][0]["hit"]
+    assert hit["spelling"] == "ישראל"
+    assert hit["strength"] == 3
+    from search.news_terms import count_word
+    rows, best = count_word("Jerusalem", 586)
+    assert rows[0]["spelling"] == "ירושלים"
+    rows, best = count_word("storm", 0, "סְעָרָה")
+    assert rows[0]["spelling"] == "סערה"
+    assert rows[0]["how"] == "the Hebrew word"
 
 
 if __name__ == "__main__":

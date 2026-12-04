@@ -16,6 +16,7 @@ from ciphers.sofit import apply_sofit
 from ciphers.sofit import is_hebrew
 from ciphers.sofit import to_base
 from data.names import BIBLE
+from data.places import PLACE_BY_NAME
 import re
 
 from transliteration import en_to_he_rules as RL
@@ -32,6 +33,9 @@ def bible_spelling(name):
     words = name.lower().split()
     if not words:
         return None
+    whole = " ".join(words)
+    if whole in PLACE_BY_NAME:
+        return PLACE_BY_NAME[whole], "the Hebrew name"
     if all(w in BIBLE_BY_NAME for w in words):
         he = " ".join(BIBLE_BY_NAME[w] for w in words)
         return he, "as written in the Bible"

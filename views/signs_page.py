@@ -1,5 +1,12 @@
-"""The Signs tab: a number in today's news,
-read through scripture.
+"""The Signs tab: the words of today's news,
+counted in Hebrew and read through
+scripture.
+
+1. Claude searches the news and lists each
+   story's key words (no people's names).
+2. The app counts every word itself.
+3. Stories whose words reach the number
+   get a reading.
 """
 
 from datetime import date
@@ -10,17 +17,13 @@ import streamlit as st
 from api.interpret import DEFAULT_MODEL
 from api.interpret import InterpretError
 from api.signs import MAX_SEARCHES
-from api.signs import find_signs
+from api.signs import find_news
+from api.signs_read import read_hits
 from search import lexicon as L
 from search.name_index import gloss
+from search.news_terms import score_all
 from styles import render as R
 from views.claims import claims
-
-TAGS = {
-    "common": "Common",
-    "notable": "Notable",
-    "striking": "Striking",
-}
 
 
 def show(html):
@@ -37,7 +40,8 @@ def _secret(name, default=None):
 def _evidence(n):
     words = [
         {"hebrew": w["he"], "say": w["say"],
-         "meaning": gloss(w, 70), "times_in_bible": w["count"]}
+         "meaning": gloss(w, 70),
+         "times_in_bible": w["count"]}
         for w in L.meaningful(
             L.by_value("hechrachi").get(n, []), names=True
         )[:10]
@@ -51,35 +55,76 @@ def _evidence(n):
     }
 
 
-def _story(s):
-    tag = TAGS.get(str(s.get("how_unusual", "")).lower(), "")
-    url = escape(str(s.get("url", "")))
+def _word_line(w, n):
+    if w["hit"]:
+        h = w["hit"]
+        return (
+            f'<li class="w-hit"><b>{escape(w["word"])}</b>'
+            f' → <span class="he" dir="rtl">'
+            f'{escape(h["spelling"])}</span> = {n}'
+            f' <span class="w-how">({escape(h["how"])},'
+            f' {escape(h["method"])})</span></li>'
+        )
     return (
-        '<div class="sign">'
-        f'<div class="sign-tag">{escape(tag)}</div>'
+        f'<li>{escape(w["word"])} → <span class="he"'
+        f' dir="rtl">{escape(w["spelling"])}</span>'
+        f' = {w["value"]}</li>'
+    )
+
+
+def _card(s, n, reading=None):
+    url = escape(str(s.get("url", "")))
+    words = "".join(_word_line(w, n) for w in s["counted"])
+    parts = [
+        '<div class="sign">',
         f'<div class="sign-head"><a href="{url}"'
         f' target="_blank">{escape(str(s.get("headline", "")))}'
-        "</a></div>"
+        "</a></div>",
         f'<div class="sign-meta">{escape(str(s.get("source", "")))}'
-        f' · {escape(str(s.get("date", "")))}</div>'
-        f'<p><b>The number:</b>'
-        f' {escape(str(s.get("where_the_number_appears", "")))}</p>'
-        f'<p><b>In scripture:</b>'
-        f' {escape(str(s.get("scripture", "")))}</p>'
-        f'<p class="sign-reflect">'
-        f'{escape(str(s.get("reflection", "")))}</p>'
-        "</div>"
-    )
+        f' · {escape(str(s.get("date", "")))}</div>',
+        f'<p>{escape(str(s.get("summary", "")))}</p>',
+    ]
+    if s["number_hit"]:
+        parts.append(f"<p><b>The number {n} appears in"
+                     " the story itself.</b></p>")
+    parts.append(f'<ul class="sign-words">{words}</ul>')
+    if reading:
+        parts.append(
+            f'<p><b>In scripture:</b>'
+            f' {escape(reading["connection"])}</p>'
+            f'<p class="sign-reflect">'
+            f'{escape(reading["reflection"])}</p>'
+        )
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def _search(n, topic, api_key):
+    model = _secret("ANTHROPIC_MODEL", DEFAULT_MODEL)
+    with st.spinner("Searching today's news…"
+                    " (up to a minute)"):
+        stories = score_all(find_news(topic, api_key, model), n)
+    hits = [s for s in stories if s["score"] >= 0]
+    result = {"stories": stories, "summary": "",
+              "readings": {}}
+    if hits:
+        with st.spinner("Reading the stories that"
+                        " reach your number…"):
+            r = read_hits(n, hits, _evidence(n),
+                          api_key, model)
+        result.update(r)
+    return result
 
 
 def run():
     show(R.section("Signs in Today's News"))
     show(R.note(
-        "Search current events for a number,"
-        " and read each story through scripture."
-        " These are hints to reflect on, not"
-        " proof of prophecy: numbers fill the"
-        " news every day."
+        "The app searches the news, spells the"
+        " key words of each story in Hebrew,"
+        " counts them, and reads the stories"
+        " whose words reach your number. These"
+        " are hints to reflect on, not proof of"
+        " prophecy."
     ))
     n = int(st.number_input(
         "Number to look for",
@@ -113,30 +158,30 @@ def run():
         if not st.button("Search the Signs",
                          key="signs_go"):
             return
-        model = _secret("ANTHROPIC_MODEL", DEFAULT_MODEL)
-        with st.spinner("Searching today's news…"
-                        " (up to a minute)"):
-            try:
-                store[key] = find_signs(
-                    n, topic, _evidence(n),
-                    api_key, model,
-                )
-            except InterpretError as e:
-                st.error(f"The search failed: {e}")
-                return
+        try:
+            store[key] = _search(n, topic, api_key)
+        except InterpretError as e:
+            st.error(f"The search failed: {e}")
+            return
 
     found = store[key]
+    hits = [s for s in found["stories"] if s["score"] >= 0]
+    rest = [s for s in found["stories"] if s["score"] < 0]
     if found["summary"]:
         show(f'<p class="about">{escape(found["summary"])}</p>')
-    if not found["stories"]:
+    if hits:
+        show(R.section(f"Stories That Reach {n}"))
+        for s in hits:
+            show(_card(s, n, found["readings"].get(s["url"])))
+    else:
         show(R.note(
-            "No clear stories with this number"
-            " turned up. Try another number or"
-            " topic."
+            f"None of today's stories reached {n}."
+            " Try another topic or number."
         ))
-    for s in found["stories"]:
-        show(_story(s))
-    show(R.note(
-        "Stories come from live web search. Open"
-        " each link to read the full report."
-    ))
+    if rest:
+        with st.expander(
+            f"Other stories searched ({len(rest)}),"
+            " with their numbers"
+        ):
+            for s in rest:
+                show(_card(s, n))

@@ -97,8 +97,9 @@ def run():
         )
         if bible:
             st.write(
-                f"{phrase} is a Bible name, so it is"
-                f" spelled as in scripture: {bible[0]}"
+                f"{phrase} has a real Hebrew form"
+                f" ({bible[1]}), so it is spelled"
+                f" {bible[0]}"
             )
         for word in segs:
             row = [f"{e} → {h or '∅'}" for e, h in word]
@@ -158,7 +159,7 @@ def run():
 
     source = "typed in the original script"
     if bible:
-        source = "a Bible name, spelled as in scripture"
+        source = f"spelled {bible[1]}"
     elif segs:
         source = (
             f"an English name spelled in"

@@ -1,11 +1,13 @@
-"""Signs: current events that involve a
-number, found with Claude's web search and
-read through scripture.
+"""Signs, step 1: search the news.
 
-Uses the Anthropic API key in Streamlit
-secrets. Each search run costs a little:
-up to MAX_SEARCHES web searches, about
-one cent each, plus the usual reading cost.
+Claude searches recent news and lists the
+key words of each story (places, groups,
+events, things). The app does all the
+counting itself, in search/news_terms.py.
+
+Each search run uses up to MAX_SEARCHES
+web searches on the API key, about one
+cent each, plus the usual reading cost.
 """
 
 import json
@@ -18,73 +20,75 @@ from api.interpret import InterpretError
 
 MAX_SEARCHES = 5
 
-SYSTEM = """You help a seeker look for \
-numbers in today's news and read them \
-through the Hebrew Bible and the old \
-Jewish way of counting letters \
-(gematria). Use the web search tool.
+SYSTEM = """You gather today's news for a \
+gematria app (the old Jewish way of \
+counting the letters of words). Use the \
+web search tool.
 
 TASK: search recent news (the last few \
-weeks) for real events in which the \
-seeker's number appears plainly: a count, \
-a date, a figure, a score, a price, a \
-place. Find 3 to 6 such stories from \
-reliable news sources. If a topic is \
-given, stay within it.
+weeks) on the topic given, or the main \
+world news if none. Pick 8 to 12 real \
+stories from reliable sources.
 
-For each story, connect the number to \
-scripture using ONLY the evidence given \
-(Bible words and verses that carry the \
-number), then offer a short reflection.
+For each story list its KEY WORDS, the \
+words the app will count in Hebrew:
+- places (cities, countries, rivers, \
+mountains), organizations, companies, \
+events, objects, and the main nouns of \
+the headline;
+- 3 to 8 words or short phrases per \
+story, in English, exactly as written;
+- for each, "hebrew": the usual Hebrew \
+word for it, without vowel points (storm \
+= סערה, peace = שלום, war = מלחמה), or \
+the standard Hebrew spelling of a place \
+or group; use "" if there is none;
+- NEVER the name of a person, living or \
+dead. Skip people's names entirely.
+Also list any numbers that appear in the \
+story (counts, dates, prices, scores).
 
-RULES:
-- Report the news accurately, from the \
-search results only. Every story must \
-have the real URL of a search result.
-- Never say an event fulfills prophecy \
-or is a sign from God. Offer it as a \
-hint to reflect on, as the old readers \
-treated number links.
-- Say honestly how common the number is \
-("numbers like 7 turn up in the news \
-every day").
-- Never connect a living person to the \
-beast, the Antichrist, 666 or any evil \
-figure. If a story is about a person, \
-keep the reading on the event, not the \
-person's character.
-- Treat deaths, disasters and suffering \
-with respect: no wordplay about victims; \
-skip such stories if a respectful \
-reading is not possible.
-- Stay neutral on politics: report, do \
-not take sides.
-- Plain English for an American reader. \
-Every Hebrew word: letters, how to say \
-it, meaning.
+RULES: report the news accurately from \
+the search results only; every story \
+needs the real URL of a search result; \
+no opinions on politics; do not do any \
+gematria yourself.
 
 Reply with JSON only, after your \
 searches, no other text:
-{"summary": "two or three sentences",
-"stories": [
+{"stories": [
  {"headline": "...", "date": "...",
   "source": "site name", "url": "...",
-  "where_the_number_appears": "...",
-  "scripture": "the Bible word or verse \
-it echoes, from the evidence",
-  "reflection": "two or three sentences",
-  "how_unusual": "common | notable | \
-striking"}
+  "summary": "one plain sentence",
+  "key_words": [{"word": "...",
+    "hebrew": "...",
+    "kind": "place | group | event | \
+thing | word"}],
+  "numbers": [0]}
 ]}"""
 
 
-def _evidence_text(number, topic, evidence):
-    return (
-        f"The seeker's number: {number}\n"
-        f"Topic (optional): {topic or 'any'}\n"
-        "Evidence from the Hebrew Bible:\n"
-        + json.dumps(evidence, ensure_ascii=False, indent=1)
-    )
+def _headers(api_key):
+    return {
+        "x-api-key": api_key,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+    }
+
+
+def post(body, api_key, timeout=240):
+    """Send one request; return content."""
+    try:
+        r = requests.post(URL, json=body,
+                          headers=_headers(api_key),
+                          timeout=timeout)
+    except requests.RequestException as e:
+        raise InterpretError(str(e)) from e
+    if r.status_code != 200:
+        raise InterpretError(
+            f"API error {r.status_code}: {r.text[:300]}"
+        )
+    return r.json().get("content", [])
 
 
 def _collect(blocks):
@@ -110,7 +114,7 @@ def _collect(blocks):
     return results, "".join(text_parts)
 
 
-def _parse(text):
+def parse_json(text):
     start = text.find("{")
     end = text.rfind("}")
     if start < 0 or end < start:
@@ -121,15 +125,14 @@ def _parse(text):
         raise InterpretError("Bad JSON") from e
 
 
-def find_signs(number, topic, evidence, api_key,
-               model=DEFAULT_MODEL, timeout=240):
-    """Returns {"summary", "stories", "sources"}.
+def find_news(topic, api_key, model=DEFAULT_MODEL):
+    """Stories with key words and numbers.
     Stories whose URL was not in the search
     results are dropped, so nothing is made up.
     """
     body = {
         "model": model,
-        "max_tokens": 4000,
+        "max_tokens": 6000,
         "system": SYSTEM,
         "tools": [{
             "type": "web_search_20250305",
@@ -138,32 +141,13 @@ def find_signs(number, topic, evidence, api_key,
         }],
         "messages": [{
             "role": "user",
-            "content": _evidence_text(number, topic, evidence),
+            "content": f"Topic: {topic or 'main world news'}",
         }],
     }
-    headers = {
-        "x-api-key": api_key,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-    }
-    try:
-        r = requests.post(URL, json=body,
-                          headers=headers, timeout=timeout)
-    except requests.RequestException as e:
-        raise InterpretError(str(e)) from e
-    if r.status_code != 200:
-        raise InterpretError(
-            f"API error {r.status_code}: {r.text[:300]}"
-        )
-    results, text = _collect(r.json().get("content", []))
-    data = _parse(text)
+    results, text = _collect(post(body, api_key))
+    data = parse_json(text)
     known = {x["url"] for x in results}
-    stories = [
+    return [
         s for s in data.get("stories", [])
         if isinstance(s, dict) and s.get("url") in known
     ]
-    return {
-        "summary": str(data.get("summary", "")),
-        "stories": stories,
-        "sources": results,
-    }

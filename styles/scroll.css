@@ -1766,3 +1766,27 @@ header[data-testid="stHeader"] {
 .sign-reflect {
   font-style: italic;
 }
+
+.sign-words {
+  margin: 0.3rem 0 0.4rem 1rem;
+  padding: 0;
+  font-size: 1rem;
+}
+
+.sign-words li {
+  margin: 0.1rem 0;
+}
+
+.sign-words .he {
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: 1.15rem;
+}
+
+.w-hit {
+  color: var(--rubric);
+}
+
+.w-how {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
