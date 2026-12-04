@@ -12,6 +12,9 @@ from api.tanakh_index import clean_verse
 from ciphers import hippukh as HP
 from ciphers import methods as M
 from ciphers.letter_lore import lore
+from ciphers.roman import roman_total
+from transliteration.variants import defective
+from transliteration.variants import hebrew_spellings
 from ciphers.greek_letters import VALUES
 from ciphers.sofit import apply_sofit
 from ciphers.sofit import clean_hebrew
@@ -129,6 +132,19 @@ def test_lore_and_classics():
     assert d["key_word"]["value"] == "1"
 
 
+def test_666():
+    assert M.total("נרון קסר", "hechrachi") == 666
+    assert M.total("נרו קסר", "hechrachi") == 616
+    for w in ("λατεινος", "τειταν", "ευανθας"):
+        assert M.greek_total(w) == 666
+    assert roman_total("VICARIUS FILII DEI") == 666
+    assert defective("דויד") == "דד"
+    assert defective("שלום") == "שלם"
+    assert len(hebrew_spellings("Michael")) == 4
+    sp = hebrew_spellings("נרון קסר")
+    assert sp[0][0] == "נרון קסר"
+
+
 if __name__ == "__main__":
     test_tables()
     test_swaps()
@@ -140,4 +156,5 @@ if __name__ == "__main__":
     test_index_helpers()
     test_parse()
     test_lore_and_classics()
+    test_666()
     print("All checks passed.")

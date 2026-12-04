@@ -1335,3 +1335,108 @@ header[data-testid="stHeader"] {
   color: var(--rubric) !important;
   letter-spacing: 0.04em;
 }
+
+/* ---------- The 666 tab ---------- */
+
+.claim {
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  background: rgba(255, 248, 230, 0.45);
+  padding: 0.8rem 1rem;
+  margin: 0.8rem 0;
+  text-align: center;
+}
+
+.claim-name {
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+}
+
+.claim-sp {
+  font-family: "Frank Ruhl Libre",
+    "EB Garamond", serif;
+  font-size: 2rem;
+  color: var(--ink);
+}
+
+.claim-val {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--rubric);
+}
+
+.claim-val span {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.claim-note {
+  font-size: 1.05rem !important;
+  margin: 0.3rem 0 0;
+}
+
+.cipher-table .num.hit {
+  background: rgba(122, 28, 28, 0.12);
+  outline: 2px solid var(--rubric);
+}
+
+/* Tabs as manuscript headings */
+.stTabs [data-baseweb="tab"] p {
+  font-family: "Cinzel", Georgia, serif !important;
+  font-weight: 700;
+  font-size: 1.1rem !important;
+  color: var(--ink-soft) !important;
+}
+
+.stTabs [aria-selected="true"] p {
+  color: var(--rubric) !important;
+}
+
+.stTabs [data-baseweb="tab-highlight"] {
+  background-color: var(--rubric) !important;
+}
+
+/* ---------- How It Works tab ---------- */
+
+.about {
+  font-size: 1.15rem !important;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.letter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,
+    minmax(4.2rem, 1fr));
+  gap: 0.35rem;
+  margin: 0.8rem 0 1.2rem;
+}
+
+.lt-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid rgba(156, 122, 60, 0.6);
+  border-radius: 3px;
+  padding: 0.25rem 0;
+  background: rgba(255, 248, 230, 0.35);
+}
+
+.lt-cell .he {
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+.lt-cell span {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.lt-cell b {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--rubric);
+}
