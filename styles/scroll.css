@@ -1559,3 +1559,126 @@ header[data-testid="stHeader"] {
   text-shadow: none !important;
   font-size: 0.9rem !important;
 }
+
+/* ---------- Scripture Codes tab ---------- */
+
+.code-head {
+  text-align: center;
+  margin: 0.8rem 0 0.4rem;
+}
+
+.code-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--rubric);
+}
+
+.code-ref {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--ink);
+  letter-spacing: 0.06em;
+}
+
+.code-tag {
+  display: inline-block;
+  margin-top: 0.3rem;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  background: rgba(255, 248, 230, 0.6);
+}
+
+.code-verse {
+  font-style: italic;
+  font-size: 1.15rem !important;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--ink);
+  border-left: 3px solid var(--rubric);
+  padding-left: 0.7rem;
+}
+
+.code-sum {
+  text-align: center;
+  font-size: 1.1rem !important;
+  color: var(--ink);
+}
+
+.code-sum b {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.5rem;
+  color: var(--rubric);
+}
+
+.code-swap {
+  text-align: center;
+  margin: 0.5rem 0;
+}
+
+.code-swap .he {
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: 2rem;
+  color: var(--ink);
+}
+
+.code-swap .arrow {
+  font-size: 1.6rem;
+  color: var(--rubric);
+  margin: 0 0.6rem;
+}
+
+.triangle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0.6rem 0;
+}
+
+.tri-row {
+  display: flex;
+  gap: 2px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rubric);
+  box-shadow: 0 0 2px rgba(201, 162, 78, 0.8);
+}
+
+@media (max-width: 640px) {
+  .dot {
+    width: 6px;
+    height: 6px;
+  }
+}
+
+/* Why They Wrote It */
+.code-meaning {
+  margin: 0.9rem 0 0.4rem;
+  padding: 0.8rem 1rem;
+  border: 3px double var(--gold);
+  border-radius: 4px;
+  background: rgba(255, 248, 230, 0.55);
+}
+
+.code-meaning-head {
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  color: var(--rubric);
+  text-align: center;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.4rem;
+}
+
+.code-meaning p {
+  font-size: 1.12rem !important;
+  line-height: 1.65;
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+}

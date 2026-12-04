@@ -167,6 +167,15 @@ def test_bible_names():
     assert len(idx) > 300
 
 
+def test_codes():
+    t = lambda w: M.total(w, "hechrachi")
+    assert t("עגלים") == 153 and t("גדי") == 17
+    assert sum(range(1, 18)) == 153
+    assert t("דוד") == 14
+    assert M.swapped_text("כשדים", "atbash") == "לבקמי"
+    assert t("יבא שילה") == t("משיח") == 358
+
+
 if __name__ == "__main__":
     test_tables()
     test_swaps()
@@ -180,4 +189,5 @@ if __name__ == "__main__":
     test_lore_and_classics()
     test_666()
     test_bible_names()
+    test_codes()
     print("All checks passed.")
