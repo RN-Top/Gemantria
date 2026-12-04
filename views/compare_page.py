@@ -74,6 +74,30 @@ def run():
 
     show(_pair_card(c))
 
+    show(R.section("A Reading of the Two Names"))
+    evidence = {
+        "seeker_input": f"{name_a} and {name_b}",
+        "seeker_question": (
+            "What do these two names share, and"
+            " what do they say together?"
+        ),
+        "note": (
+            "A reading of two names side by side."
+            " Read what each name means, what"
+            " numbers they share, and what their"
+            " combined number holds. Speak of the"
+            " bond kindly; never predict the"
+            " future of the relationship."
+        ),
+        "alphabet": "Hebrew",
+        "spelling": f"{he_a} + {he_b}",
+        "number": c["together"],
+        "comparison": c,
+    }
+    show_reading(evidence, f"pair|{he_a}|{he_b}",
+                 place="pair", auto=True)
+
+
     show(R.section("Numbers They Share"))
     if c["same_way"]:
         for v, m, _ in c["same_way"]:
@@ -113,24 +137,3 @@ def run():
         key=f"cmp_png_{he_a}_{he_b}",
     )
 
-    show(R.section("A Reading of the Two Names"))
-    evidence = {
-        "seeker_input": f"{name_a} and {name_b}",
-        "seeker_question": (
-            "What do these two names share, and"
-            " what do they say together?"
-        ),
-        "note": (
-            "A reading of two names side by side."
-            " Read what each name means, what"
-            " numbers they share, and what their"
-            " combined number holds. Speak of the"
-            " bond kindly; never predict the"
-            " future of the relationship."
-        ),
-        "alphabet": "Hebrew",
-        "spelling": f"{he_a} + {he_b}",
-        "number": c["together"],
-        "comparison": c,
-    }
-    show_reading(evidence, f"pair|{he_a}|{he_b}", place="pair")

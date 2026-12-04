@@ -56,7 +56,7 @@ def _draw(reading, evidence, key, voice="clear"):
     save_buttons(reading, evidence, key)
 
 
-def show_reading(evidence, key, place="read"):
+def show_reading(evidence, key, place="read", auto=False):
     """Seal button, then the reading.
     place keeps widget keys apart when the
     seal appears on more than one tab.
@@ -86,10 +86,11 @@ def show_reading(evidence, key, place="read"):
         _draw(store[key], evidence, key, voice)
         return
 
-    show(R.note("Tap the seal for your reading."))
-    if not st.button("Break the Seal",
-                     key=f"{place}_seal"):
-        return
+    if not auto:
+        show(R.note("Tap the seal for your reading."))
+        if not st.button("Break the Seal",
+                         key=f"{place}_seal"):
+            return
     model = _secret("ANTHROPIC_MODEL", DEFAULT_MODEL)
     with st.spinner("The scroll is being read…"
                     " (about 30 seconds)"):
