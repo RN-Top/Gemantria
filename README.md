@@ -1,124 +1,74 @@
 # Gematria Oracle
 
-A scholarly gematria tool built on traditional
-Jewish methods, not modern numerology.
+A scholarly gematria app in the style of an
+old scroll. Every Hebrew letter is also a
+number; the app counts names and words the
+traditional Jewish ways, finds what in the
+Hebrew Bible shares their numbers, and writes
+a four-level (Pardes) reading.
+
 Built with Python and Streamlit.
 
-## Layout
+## The tabs
+
+| Tab | What it does | Main file |
+|---|---|---|
+| Your Reading | Name or word → Hebrew spelling → eleven counts → ranked hints → a Pardes reading you can save | `views/reading_page.py` |
+| Any Name | Name → its number, or number → every Bible word, term and name that reaches it | `views/search_page.py` |
+| 666 | All the 666s (or any number), a reading of the number, a name tester, the history | `views/number_page.py` |
+| Signs | Words of today's news counted in Hebrew, with meanings and readings | `views/signs_page.py` |
+| Scripture Codes | The real codes of the Bible (Revelation 13, Matthew 1, Jeremiah's Atbash, ...) with why they were written | `views/codes_page.py` |
+| How It Works | The method, the spelling rules, the history and the sources | `views/about_page.py` |
+
+## Folders
 
 ```
-gematria-oracle/
-├── app.py                 Streamlit page
-├── requirements.txt
-├── README.md
-├── ciphers/
-│   ├── __init__.py
-│   ├── hebrew_letters.py   letter values
-│   ├── sofit.py            finals, niqqud
-│   ├── substitution_maps.py  Atbash, Albam
-│   ├── greek_letters.py    isopsephy
-│   ├── hippukh.py          reversal, mirrors
-│   └── methods.py          the six ciphers
-├── transliteration/
-│   ├── __init__.py
-│   ├── en_to_he_rules.py   spelling rules
-│   ├── en_to_he.py         Hebrew engine
-│   └── en_to_gr.py         Greek engine
-├── api/
-│   ├── __init__.py
-│   ├── sefaria.py          lexicon, verses
-│   ├── tanakh_books.py     the 39 books
-│   ├── tanakh_index.py     word-value index
-│   ├── prompt.py           Pardes instructions
-│   └── interpret.py        Claude API call
-├── views/
-│   ├── __init__.py
-│   ├── index_cache.py      caching
-│   ├── readings.py         letters, ciphers
-│   ├── scripture.py        witnesses
-│   └── pardes.py           four sections
-├── styles/
-│   ├── __init__.py
-│   ├── scroll.css          parchment theme
-│   ├── loader.py           injects the CSS
-│   ├── render.py           HTML pieces
-│   └── tables.py           tables, Pardes
-└── tests/
-    ├── __init__.py
-    └── test_core.py
+app.py              the page: title and tabs
+ciphers/            letter values and the eleven ways of counting
+transliteration/    English → Hebrew and Greek spelling rules
+search/             the Bible word list, number lookups, Remez hints
+api/                Sefaria, the Claude API (readings, news search)
+data/               word lists, names, places, terms, meanings
+views/              one file per tab, plus shared page pieces
+styles/             the parchment look (CSS) and HTML pieces
+tests/              checks for every number and rule
+tools/              rebuilds data/lexicon.json from the sources
+.streamlit/         theme (always light parchment)
 ```
 
-## Methods
+## Ways of counting
 
-- Mispar Hechrachi: standard 1–400
-- Mispar Gadol: finals 500–900
-- Mispar Katan: reduced 1–9
-- Mispar Siduri: ordinal 1–22
-- Atbash and Albam: letter swaps
-- Greek isopsephy: Milesian values
+Mispar Hechrachi (standard), Gadol (end letters
+500-900), Katan (zeros dropped), Siduri (place
+in the alphabet), Atbash, Albam, Avgad (letter
+codes), Milui (letters spelled out), Ne'elam
+(the hidden part of the spelled-out letter),
+Hakadmi (running count), Kolel (+1 for the
+word). Greek: Milesian isopsephy.
 
-## Hippukh (reversal)
+## Spelling
 
-Every phrase is also read backward,
-letter by letter, with final forms re-set
-at the new word ends. Palindromes are
-flagged, and letters that match their
-mirror partner are shaded in gold.
+Bible names keep their Bible spelling and places
+their Hebrew names. Other English names follow
+the Academy of the Hebrew Language's practice for
+foreign names (see `transliteration/standard_rules.py`).
+The user can always see and change the spelling.
 
-## About the spelling step
-
-English sounds do not map one-to-one onto
-Hebrew letters. The same name can be spelled
-several valid ways, and each gives a different
-number. The engine gives a first draft. Check
-it and fix it before trusting any total.
-
-Two styles are offered:
-
-- **hebraic**: for names that come from
-  Hebrew (ch → ח, j → י, t → ת)
-- **modern**: Israeli spelling of foreign
-  names (ch → צ׳, j → ג׳, t → ט)
-
-Geresh (׳) marks a sound change only.
-It has no number value.
-
-## Scripture search
-
-Sefaria's API cannot search by number, so
-the app downloads the plain Hebrew Tanakh
-from Sefaria's public export the first time
-a scope is chosen (Torah, Torah + Prophets,
-or the whole Tanakh), values every word,
-and caches it. Lexicon entries and English
-verses come from the Sefaria API (free,
-no key).
-
-## Pardes interpretation
-
-The four sections are written by Claude
-from the evidence on the scroll. Add your
-key in Streamlit Cloud under
-App settings → Secrets:
+## Settings (Streamlit secrets)
 
 ```
 ANTHROPIC_API_KEY = "sk-ant-..."
 ```
 
-Optional: `ANTHROPIC_MODEL` to pick a
-different model. Never put the key in
+Needed for readings and the Signs news search.
+Optional: `ANTHROPIC_MODEL`. Never put the key in
 GitHub.
 
-## Run
+## Run and test
 
 ```
 pip install -r requirements.txt
 streamlit run app.py
-```
-
-## Test
-
-```
 python -m tests.test_core
 ```
 
@@ -133,3 +83,4 @@ python -m tests.test_core
   (CC BY 4.0), based on the Westminster Leningrad
   Codex (public domain).
 - Verses and dictionary lookups: Sefaria.
+- English verses on the cards: King James Version.

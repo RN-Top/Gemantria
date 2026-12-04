@@ -129,7 +129,8 @@ def show_hebrew(fixed, fwd, scope, index):
                   "siduri", "atbash")
     }
     pick = st.selectbox(
-        "Way of counting", list(labels)
+        "Way of counting", list(labels),
+        key="witness_method",
     )
     key = labels[pick]
     eq = {}

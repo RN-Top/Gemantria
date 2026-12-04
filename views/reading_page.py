@@ -17,7 +17,6 @@ from ciphers.sofit import clean_hebrew
 from ciphers.sofit import is_hebrew
 from transliteration.variants import bible_spelling
 from styles import render as R
-from styles import tables as T
 from transliteration.en_to_gr import prepare_greek
 from transliteration.en_to_he import prepare_hebrew
 from views import readings
@@ -39,6 +38,7 @@ def run():
     )
     question = st.text_input(
         "Your question (optional)",
+        key="question",
         placeholder="e.g. What should I focus on"
         " this year?",
     )
@@ -46,6 +46,7 @@ def run():
     with st.expander("More options"):
         script = st.radio(
             "Alphabet",
+            key="alphabet",
             ["Hebrew", "Greek"],
             horizontal=True,
             help="Greek counts the same way, used"
@@ -53,6 +54,7 @@ def run():
         )
         style = st.radio(
             "How to spell English names",
+            key="style",
             ["modern", "hebraic"],
             horizontal=True,
             help="modern: the standard way"
@@ -64,6 +66,7 @@ def run():
         )
         scope = st.selectbox(
             "Books to search",
+            key="scope",
             list(SCOPES),
             help="More books find more matches but"
             " take longer the first time.",

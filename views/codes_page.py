@@ -12,7 +12,6 @@ from html import escape
 import streamlit as st
 
 from ciphers.methods import swapped_text
-from ciphers.methods import total
 from ciphers.sofit import letters_only
 from ciphers.sofit import to_base
 from ciphers.hebrew_letters import STANDARD
