@@ -11,6 +11,7 @@ from api.interpret import InterpretError
 from api.interpret import pardes_reading
 from styles import render as R
 from styles import tables as T
+from views.save import save_buttons
 
 
 def show(html):
@@ -24,7 +25,7 @@ def _secret(name, default=None):
         return default
 
 
-def _draw(reading):
+def _draw(reading, evidence, key):
     show(T.reading_header(
         reading["title"] or "Your Reading",
         reading["opening"],
@@ -36,6 +37,7 @@ def _draw(reading):
     show(T.counsel(reading["counsel"]))
     if reading["caution"]:
         show(R.note(reading["caution"]))
+    save_buttons(reading, evidence, key)
 
 
 def show_reading(evidence, key):
@@ -54,7 +56,7 @@ def show_reading(evidence, key):
         "readings", {}
     )
     if key in store:
-        _draw(store[key])
+        _draw(store[key], evidence, key)
         return
 
     show(R.note("Tap the seal for your reading."))
@@ -73,4 +75,4 @@ def show_reading(evidence, key):
                 f" Details: {e}"
             )
             return
-    _draw(store[key])
+    _draw(store[key], evidence, key)

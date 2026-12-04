@@ -1314,3 +1314,24 @@ header[data-testid="stHeader"] {
   margin: 0.5rem 0 0;
   color: var(--ink);
 }
+
+/* ---------- Save buttons ---------- */
+
+.stDownloadButton {
+  display: flex;
+  justify-content: center;
+  margin: 0.4rem 0;
+}
+
+.stDownloadButton button {
+  background: rgba(255, 248, 230, 0.7) !important;
+  border: 2px solid var(--gold) !important;
+  border-radius: 4px !important;
+}
+
+.stDownloadButton button p {
+  font-family: "Cinzel", Georgia, serif !important;
+  font-weight: 700;
+  color: var(--rubric) !important;
+  letter-spacing: 0.04em;
+}
