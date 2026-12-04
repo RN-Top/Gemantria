@@ -1682,3 +1682,43 @@ header[data-testid="stHeader"] {
   margin: 0 0 0.5rem;
   color: var(--ink);
 }
+
+/* ---------- Remez hints ---------- */
+
+.hints {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.6rem 0 1rem;
+}
+
+.hint {
+  border-left: 3px solid var(--gold);
+  padding: 0.35rem 0.7rem;
+  background: rgba(255, 248, 230, 0.4);
+}
+
+.hint-kind {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--rubric);
+}
+
+.hint-he {
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: 1.6rem;
+  color: var(--ink);
+  text-align: right;
+}
+
+.hint-say {
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.hint-why,
+.hint-root {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}

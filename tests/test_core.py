@@ -16,6 +16,11 @@ from ciphers.roman import roman_total
 from data.names import BIBLE
 from api.prompt import VOICES
 from search.name_index import build
+from search.name_index import gloss
+from search import lexicon as L
+from search.remez import hints
+from data.classical import CLASSICAL
+from data.terms import GREEK_TERMS
 from transliteration.variants import defective
 from transliteration.variants import hebrew_spellings
 from ciphers.greek_letters import VALUES
@@ -162,8 +167,12 @@ def test_bible_names():
     assert vals["Esau"] == 376
     assert set(VOICES) == {"clear", "talmud", "kabbalah"}
     idx = build("hechrachi")
-    assert ("David", "דוד", "as written in the Bible") \
-        in idx[14]["bible"]
+    assert ("David", "דוד") in [
+        (a, b) for a, b, c in idx[14]["bible"]
+    ]
+    assert ("Sethur", "סתור") in [
+        (a, b) for a, b, c in idx[666]["bible"]
+    ]
     assert len(idx) > 300
 
 
@@ -174,6 +183,63 @@ def test_codes():
     assert t("דוד") == 14
     assert M.swapped_text("כשדים", "atbash") == "לבקמי"
     assert t("יבא שילה") == t("משיח") == 358
+
+
+def test_new_ciphers():
+    assert M.total("א", "milui") == 111
+    assert M.total("ת", "milui") == 406
+    assert M.total("א", "neelam") == 110
+    assert M.total("ת", "hakadmi") == 1495
+    assert M.total("ב", "hakadmi") == 3
+    assert M.total("שלום", "kolel") == 377
+    assert M.swapped_text("אבג", "avgad") == "בגד"
+    assert M.swapped_text("ת", "avgad") == "א"
+    assert len(M.all_totals("שלום")) == 11
+
+
+def test_name_rules():
+    """Modern spellings as Israelis write
+    these names."""
+    expect = {
+        "Kevin": "קווין", "Taylor": "טיילור",
+        "Steve": "סטיב", "Grace": "גרייס",
+        "Kate": "קייט", "Kayla": "קיילה",
+        "Wayne": "ויין", "Ray": "ריי",
+        "Andrew": "אנדרו", "Lisa": "ליסה",
+        "Jennifer": "ג׳ניפר", "Maya": "מיה",
+        "Rebecca": "רבקה", "Pete": "פיט",
+        "Victoria": "ויקטוריה",
+    }
+    for en, he in expect.items():
+        got, _ = prepare_hebrew(en, "modern")
+        assert got == he, (en, got, he)
+    got, _ = prepare_hebrew("Rae", "modern")
+    assert got == "ריי", got
+    # Hebrew names keep Hebrew habits
+    assert prepare_hebrew("Rivka")[0] == "ריבקה"
+
+
+def test_lexicon_and_remez():
+    assert len(L.words()) == 8674
+    peace = L.find("שלום")[0]
+    assert "well" in gloss(peace)
+    fam = [w["he"] for w in L.root_family("אבד")]
+    assert "אבדון" in fam          # Abaddon
+    assert "נשא" not in fam
+    moses = [w["meaning"] for w in L.root_family("משה")]
+    assert any("pull out" in m for m in moses)
+    for a, b, v, _ in CLASSICAL:
+        assert M.total(a, "hechrachi") == v
+        if not b.isdigit():
+            assert M.total(b, "hechrachi") == v
+    h = hints("יין")
+    assert h[0]["kind"] == "classical"
+    kinds = [x["kind"] for x in hints("משה")]
+    assert "mirror" in kinds and "temurah" in kinds
+    g = {gr: M.greek_total(gr) for gr, *_ in GREEK_TERMS}
+    assert g["θεος"] == g["αγιος"] == g["αγαθος"] == 284
+    assert g["κυριος"] == g["πιστις"] == 800
+    assert g["περιστερα"] == g["αω"] == 801
 
 
 if __name__ == "__main__":
@@ -190,4 +256,7 @@ if __name__ == "__main__":
     test_666()
     test_bible_names()
     test_codes()
+    test_new_ciphers()
+    test_name_rules()
+    test_lexicon_and_remez()
     print("All checks passed.")

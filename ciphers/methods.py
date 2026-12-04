@@ -1,7 +1,8 @@
 """Gematria cipher suite.
 
 Hebrew: Hechrachi, Gadol, Katan, Siduri,
-Atbash, Albam. Greek: Milesian isopsephy.
+Atbash, Albam, Avgad, Milui, Ne'elam,
+Hakadmi, Kolel. Greek: Milesian isopsephy.
 """
 
 from ciphers import greek_letters as GR
@@ -11,6 +12,10 @@ from ciphers.sofit import letters_only
 from ciphers.sofit import to_base
 from ciphers.substitution_maps import ALBAM
 from ciphers.substitution_maps import ATBASH
+from ciphers.substitution_maps import AVGAD
+from ciphers.milui import HAKADMI
+from ciphers.milui import MILUI
+from ciphers.milui import NEELAM
 
 # (key, name, Hebrew name, short note)
 HEBREW_METHODS = [
@@ -26,11 +31,33 @@ HEBREW_METHODS = [
      "את״בש", "Alphabet flipped end to end"),
     ("albam", "Albam",
      "אל״בם", "Alphabet folded in half"),
+    ("avgad", "Avgad",
+     "אב״גד", "Each letter moved one place on"),
+    ("milui", "Mispar Milui",
+     "מספר מילוי",
+     "Each letter's name spelled out, then"
+     " counted: Aleph counts as 111"),
+    ("neelam", "Mispar Ne'elam",
+     "מספר נעלם",
+     "The hidden part: the spelled-out name"
+     " minus the letter itself"),
+    ("hakadmi", "Mispar Hakadmi",
+     "מספר הקדמי",
+     "Each letter also counts every letter"
+     " before it"),
+    ("kolel", "Im HaKolel",
+     "עם הכולל",
+     "The usual count plus 1 for the word"
+     " as a whole"),
 ]
 
 METHOD_NAMES = {m[0]: m[1] for m in HEBREW_METHODS}
 
-SWAPS = {"atbash": ATBASH, "albam": ALBAM}
+SWAPS = {
+    "atbash": ATBASH,
+    "albam": ALBAM,
+    "avgad": AVGAD,
+}
 
 
 def swapped_letter(c, method):
@@ -56,6 +83,15 @@ def letter_value(c, method):
         return HE.ORDINAL[base]
     if method in SWAPS:
         return HE.STANDARD[SWAPS[method][base]]
+    if method == "milui":
+        return MILUI[base]
+    if method == "neelam":
+        return NEELAM[base]
+    if method == "hakadmi":
+        return HAKADMI[base]
+    if method == "kolel":
+        # +1 is added once, in total()
+        return HE.STANDARD[base]
     raise ValueError("unknown method")
 
 
@@ -69,7 +105,11 @@ def breakdown(text, method):
 
 
 def total(text, method):
-    return sum(v for _, _, v in breakdown(text, method))
+    parts = breakdown(text, method)
+    value = sum(v for _, _, v in parts)
+    if method == "kolel" and parts:
+        value += 1
+    return value
 
 
 def all_totals(text):

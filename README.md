@@ -121,3 +121,15 @@ streamlit run app.py
 ```
 python -m tests.test_core
 ```
+
+## Data sources
+
+- `data/lexicon.json`: built by `tools/build_lexicon.py`
+  from Strong's Hebrew Dictionary (public domain,
+  via github.com/openscriptures/strongs) and word
+  counts from the Open Scriptures Hebrew Bible.
+- Original work of the Open Scriptures Hebrew Bible
+  available at https://github.com/openscriptures/morphhb
+  (CC BY 4.0), based on the Westminster Leningrad
+  Codex (public domain).
+- Verses and dictionary lookups: Sefaria.

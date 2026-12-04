@@ -14,6 +14,8 @@ from api.tanakh_books import SCOPES
 from ciphers import hippukh as HP
 from ciphers.letter_lore import lore
 from ciphers.sofit import clean_hebrew
+from ciphers.sofit import is_hebrew
+from transliteration.variants import bible_spelling
 from styles import render as R
 from styles import tables as T
 from transliteration.en_to_gr import prepare_greek
@@ -51,12 +53,14 @@ def run():
         )
         style = st.radio(
             "How to spell English names",
-            ["hebraic", "modern"],
+            ["modern", "hebraic"],
             horizontal=True,
-            help="hebraic: for names from the"
-            " Bible (Rachel). modern: how"
+            help="modern: the standard way"
             " Israelis spell English names"
-            " (Charles).",
+            " (Taylor = טיילור). hebraic: Hebrew"
+            " habits, for Hebrew names."
+            " Bible names always use their"
+            " Bible spelling.",
         )
         scope = st.selectbox(
             "Books to search",
@@ -65,8 +69,13 @@ def run():
             " take longer the first time.",
         )
 
+    bible = None
     if script == "Hebrew":
         auto, segs = prepare_hebrew(phrase, style)
+        if not is_hebrew(phrase):
+            bible = bible_spelling(phrase)
+        if bible:
+            auto = bible[0]
     else:
         auto, segs = prepare_greek(phrase)
 
@@ -86,6 +95,11 @@ def run():
             " than one way in Hebrew, and each"
             " spelling counts differently."
         )
+        if bible:
+            st.write(
+                f"{phrase} is a Bible name, so it is"
+                f" spelled as in scripture: {bible[0]}"
+            )
         for word in segs:
             row = [f"{e} → {h or '∅'}" for e, h in word]
             st.write(" · ".join(row))
@@ -143,7 +157,9 @@ def run():
             )
 
     source = "typed in the original script"
-    if segs:
+    if bible:
+        source = "a Bible name, spelled as in scripture"
+    elif segs:
         source = (
             f"an English name spelled in"
             f" {script} letters ({style} style)"

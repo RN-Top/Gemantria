@@ -4,30 +4,32 @@
   the spelling, see its number and what
   in scripture shares it.
 - Number to names: type a number, see
-  Bible names, first names, last names,
-  full names and Torah words that reach it.
+  Bible words and names (with meanings),
+  Jewish and Kabbalistic terms, and
+  first, last and full names that reach it.
 """
 
 from html import escape
 
 import streamlit as st
 
-from api.sefaria import sefaria_link
 from ciphers.methods import greek_total
 from ciphers.methods import total
-from data.names import BIBLE
 from styles import render as R
-from styles import tables as T
 from transliteration.en_to_gr import prepare_greek
 from transliteration.variants import hebrew_spellings
-from views import index_cache as C
 from search.name_index import METHODS
 from search.name_index import build
 from views.claims import claims
 
-SCOPE = "Torah (fast)"
-SHOW_WORDS = 12
-SHOW_VERSES = 3
+# group key, heading, how many to show
+GROUPS = [
+    ("words", "Words of the Bible", 24),
+    ("bible", "Names in the Bible", 24),
+    ("terms", "Jewish and Kabbalistic Terms", 24),
+    ("first", "First Names", 40),
+    ("last", "Last Names", 40),
+]
 
 
 def show(html):
@@ -106,54 +108,58 @@ def _numbers(name, spelling):
     return std
 
 
-def _shares(std):
-    show(R.section(f"What Else Counts to {std}"))
+def render_groups(target, method, history=True):
+    """Everything that counts to target,
+    group by group. Returns True if any.
+    """
+    with st.spinner("Counting…"):
+        index = _index(method)
+    groups = index.get(target, {})
     found = False
 
-    names = [
-        (en, he, "Bible name")
-        for en, he in BIBLE
-        if total(he, "hechrachi") == std
-    ]
-    if names:
-        found = True
-        show(_chips(names))
+    if history:
+        for name, alpha, sp, v, note in claims():
+            if v == target:
+                found = True
+                show(R.banner(f"{name}: {sp} = {v}"))
 
-    for name, alpha, sp, v, note in claims():
-        if v == std:
+    for key, title, limit in GROUPS:
+        rows = groups.get(key, [])
+        if key == "terms" and method == "greek":
+            title = "Greek Terms"
+        if rows:
             found = True
-            show(R.banner(f"{name}: {sp} = {v}"))
-            show(R.note(note))
+            show(R.section(title))
+            show(_name_chips(rows, limit))
 
-    with st.spinner("Searching the Torah (the"
-                    " first time takes a"
-                    " minute)…"):
-        words, verses, _ = C.load_index(SCOPE)
-        groups = C.value_groups(SCOPE, "hechrachi")
-    hits = groups.get(std, [])[:SHOW_WORDS]
-    if hits:
+    full = _full_names(index, target, limit=200)
+    if full:
         found = True
-        show(R.note("Words of the Torah with"
-                    " the same number:"))
-        show(_chips([
-            ("", w, f"×{words[w][0]} · {words[w][1][0]}")
-            for w in hits
-        ]))
-        for w in hits[:SHOW_VERSES]:
-            ref = words[w][1][0]
-            show(T.verse_block(
-                ref, verses.get(ref, ""),
-                C.english(ref), sefaria_link(ref),
-            ))
+        show(R.section("Full Names"))
+        show(_name_chips(full[:30]))
+        if len(full) > 30:
+            with st.expander(
+                f"Show more full names"
+                f" ({len(full) - 30} more)"
+            ):
+                show(_name_chips(full[30:], limit=200))
 
-    if not found:
+    if found:
         show(R.note(
-            "Nothing in the Torah counts to"
-            " exactly this number. Try another"
-            " spelling above, or get a full"
-            " reading: it also reads the letters"
-            " themselves."
+            "Under each English name is the"
+            " Hebrew spelling that reaches the"
+            " number; under each Bible word, how"
+            " often it appears in the Bible."
         ))
+    else:
+        show(R.note("Nothing reaches this number"
+                    " exactly. Try a nearby one."))
+    return found
+
+
+def _shares(std):
+    show(R.section(f"What Else Counts to {std}"))
+    render_groups(std, "hechrachi")
 
 
 def name_mode():
@@ -233,18 +239,8 @@ def _full_names(index, target, limit=30):
     return out
 
 
-def number_mode():
-    target = int(st.number_input(
-        "Number",
-        min_value=1, max_value=99999,
-        value=666, step=1,
-        key="search_number",
-    ))
-    show_finds(target, "search")
-
-
 def show_finds(target, prefix, history=True):
-    """Everything that counts to target.
+    """Counting switch, then all matches.
     prefix keeps widget keys apart when
     used on two tabs.
     """
@@ -254,68 +250,17 @@ def show_finds(target, prefix, history=True):
         horizontal=True,
         key=f"{prefix}_method",
     )
-    method = METHODS[label]
-    with st.spinner("Counting the names…"):
-        index = _index(method)
-    groups = index.get(target, {})
-    found = False
+    render_groups(target, METHODS[label], history)
 
-    if history:
-        for name, alpha, sp, v, note in claims():
-            if v == target:
-                found = True
-                show(R.banner(f"{name}: {sp} = {v}"))
 
-    titles = [
-        ("bible", "Names from the Bible"),
-        ("first", "First names"),
-        ("last", "Last names"),
-    ]
-    for key, title in titles:
-        rows = groups.get(key, [])
-        if rows:
-            found = True
-            show(R.section(title))
-            show(_name_chips(rows))
-
-    full = _full_names(index, target, limit=200)
-    if full:
-        found = True
-        show(R.section("Full names"))
-        show(_name_chips(full[:30]))
-        if len(full) > 30:
-            with st.expander(
-                f"Show more full names"
-                f" ({len(full) - 30} more)"
-            ):
-                show(_name_chips(full[30:], limit=200))
-
-    if method != "greek":
-        with st.spinner("Searching the Torah (the"
-                        " first time takes a"
-                        " minute)…"):
-            words, _, _ = C.load_index(SCOPE)
-            vg = C.value_groups(SCOPE, method)
-        hits = vg.get(target, [])[:SHOW_WORDS]
-        if hits:
-            found = True
-            show(R.section("Words of the Torah"))
-            show(_chips([
-                ("", w, f"×{words[w][0]} · "
-                 + words[w][1][0])
-                for w in hits
-            ]))
-
-    if found:
-        show(R.note(
-            "Under each English name is the"
-            " Hebrew spelling that reaches the"
-            " number. To get a reading for one,"
-            " type it on the Your Reading tab."
-        ))
-    else:
-        show(R.note("Nothing reaches this number"
-                    " exactly. Try a nearby one."))
+def number_mode():
+    target = int(st.number_input(
+        "Number",
+        min_value=1, max_value=99999,
+        value=666, step=1,
+        key="search_number",
+    ))
+    show_finds(target, "search")
 
 
 def run():

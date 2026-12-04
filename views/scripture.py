@@ -9,11 +9,14 @@ from api.sefaria import sefaria_link
 from ciphers import methods as M
 from styles import render as R
 from styles import tables as T
+from search import lexicon as L
+from search.name_index import gloss
+from search.remez import hints as remez_hints
 from views import index_cache as C
 
 SHOW_WORDS = 12
 TELL_AI = 8
-MAX_VERSES = 4
+MAX_VERSES = 5
 
 
 def show(html):
@@ -43,10 +46,23 @@ def attested(fixed, words, verses):
     return out
 
 
+def _strongs(w):
+    """Built-in meanings when Sefaria is
+    slow or silent."""
+    out = []
+    for e in L.meaningful(L.find(w), names=True)[:3]:
+        out.append({
+            "headword": e["he"],
+            "lexicon": "Strong's",
+            "definitions": [gloss(e, 120)],
+        })
+    return out
+
+
 def lexicon_entries(fixed):
     out = {}
     for w in fixed.split()[:3]:
-        entries = C.lexicon(w)
+        entries = C.lexicon(w) or _strongs(w)
         if entries:
             out[w] = entries
             show(T.lexicon_block(w, entries))
@@ -91,6 +107,21 @@ def show_hebrew(fixed, fwd, scope, index):
     found = attested(fixed, words, verses)
     lex = lexicon_entries(fixed)
 
+    hints = remez_hints(fixed)
+    if hints:
+        show(R.section("Strongest Hints (Remez)"))
+        show(R.note(
+            "Ranked the way the tradition weighs"
+            " them: links the sages taught, then"
+            " shared roots, mirrors and rearranged"
+            " letters, then number matches."
+        ))
+        show(T.hint_list(hints))
+    for h in hints[:4]:
+        hw = h["hebrew"]
+        if hw in words:
+            h["first_verse"] = words[hw][1][0]
+
     show(R.note("Bible words with the same number:"))
     labels = {
         M.METHOD_NAMES[k]: k
@@ -116,6 +147,9 @@ def show_hebrew(fixed, fwd, scope, index):
     refs = []
     for d in found.values():
         refs += d["refs"][:2]
+    for h in hints[:4]:
+        if h.get("first_verse"):
+            refs.append(h["first_verse"])
     for item in eq[pick][:2]:
         refs.append(item["first_ref"])
     seen = []
@@ -133,6 +167,7 @@ def show_hebrew(fixed, fwd, scope, index):
         "attested_in_scripture": found,
         "lexicon": lex,
         "equal_value_words": eq,
+        "remez_hints": hints,
         "verses": sample,
     }
 

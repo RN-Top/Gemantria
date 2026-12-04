@@ -17,6 +17,7 @@ SILENT = [
     (r"igh", "i"),     # night
     (r"(?<=[aeiou])gh(?![aeiouy])", ""),
     (r"([bdfgklmnprstvz])\1", r"\1"),
+    (r"cc(?=[aou])", "c"),  # Rebecca
     (r"[ae]h$", "a"),  # Sarah, Leah
     (r"oh$", "o"),
     (r"(?<=[aeiou])h(?=[^aeiouy])", ""),
@@ -96,11 +97,16 @@ VOWEL_PAIRS = {
     "au": "ו",
     "aw": "ו",
     "oe": "ו",   # Joe
+    "ae": "י",   # Rae (end of word only)
 }
 
 # Pairs only joined at the end of a word
 # (Marie yes, Daniel no)
-END_ONLY_PAIRS = {"ie"}
+END_ONLY_PAIRS = {"ie", "ae"}
+
+# Pairs ending in y are vowels only when no
+# vowel follows (Ray yes, Maya no)
+Y_PAIRS = {"ay", "ey", "oy"}
 
 # Inside a word: matres lectionis.
 # a and e are left unwritten.

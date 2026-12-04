@@ -11,6 +11,7 @@ from ciphers.sofit import apply_sofit
 from ciphers.sofit import clean_hebrew
 from ciphers.sofit import is_hebrew
 from transliteration import en_to_he_rules as R
+from transliteration import standard_rules
 
 VOWELS = "aeiou"
 
@@ -41,6 +42,10 @@ def _match(w, i, style):
         if piece in R.VOWEL_PAIRS:
             at_end = i + size == len(w)
             end_only = piece in R.END_ONLY_PAIRS
+            after = w[i + size:i + size + 1]
+            y_cons = piece in R.Y_PAIRS and after in VOWELS + "y"
+            if y_cons and after:
+                continue
             if at_end or not end_only:
                 return piece, "v"
     ch = w[i]
@@ -111,7 +116,7 @@ def word_segments(word, style="hebraic"):
             heb = ""
         out.append((src, heb))
         prev_v = kind == "v"
-    return out
+    return standard_rules.apply(out, style)
 
 
 def transliterate(text, style="hebraic"):

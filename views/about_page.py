@@ -71,25 +71,36 @@ def run():
          "English has no single Hebrew"
          " spelling, so the app makes a first"
          " guess and you can correct it."),
-        ("It is counted six old ways",
+        ("It is counted eleven old ways",
          "The usual values; end-of-word"
          " letters counted high; zeros"
          " dropped; each letter's place in the"
-         " alphabet; and two alphabet codes,"
-         " Atbash (flipped end to end) and"
-         " Albam (folded in half)."),
+         " alphabet; three alphabet codes"
+         " (Atbash, Albam, Avgad); each letter"
+         " spelled out as its name (Milui) and"
+         " the hidden part of that name"
+         " (Ne'elam); a running count"
+         " (Hakadmi); and plus one for the"
+         " word as a whole (Kolel)."),
         ("It is read backward",
          "Reading letters in reverse is old:"
          " Sefer Yetzirah notes that ענג"
          " (delight) reversed is נגע"
          " (plague)."),
         ("It searches the Hebrew Bible",
-         "The app reads every word of the"
-         " Hebrew Bible, counts it, and finds"
-         " the words and verses that share your"
-         " numbers. The text comes from"
-         " Sefaria, a free library of Jewish"
-         " texts."),
+         "All 8,674 words and names of the"
+         " Hebrew Bible are counted, with their"
+         " meanings and roots, so the app finds"
+         " every word that shares your"
+         " numbers, and the verses where they"
+         " appear."),
+        ("It ranks the hints",
+         "Links the sages taught come first,"
+         " then words from the same Hebrew"
+         " root, words read backward or"
+         " rearranged, words that match in"
+         " several ways of counting, and last,"
+         " plain number matches."),
         ("The reading is written",
          "Claude, an AI, writes the reading in"
          " four levels, using only the verses"
@@ -97,6 +108,37 @@ def run():
          " short list of checked classical"
          " teachings."),
     ])
+
+    show(R.section("How English Names Are Spelled"))
+    para(
+        "Bible names keep their Bible spelling:"
+        " David is דוד, as in scripture. Other"
+        " names follow the way Israelis write"
+        " foreign names, the practice of the"
+        " Academy of the Hebrew Language:"
+    )
+    steps([
+        ("I, O and U are written",
+         "with yod (י) and vav (ו); A and E"
+         " inside a word are usually left"
+         " unwritten, as in Hebrew."),
+        ("V and W inside a name are וו",
+         "Kevin is קווין. At the end, V is ב:"
+         " Steve is סטיב."),
+        ("The \"ay\" sound is יי",
+         "Taylor is טיילור, Ray is ריי."),
+        ("A silent final E makes a long vowel",
+         "Kate is קייט, Grace is גרייס."),
+        ("CH, J and TH get their Israeli forms",
+         "צ׳ for church, ג׳ for John, ת for"
+         " Thomas; a final A is ה (Lisa is"
+         " ליסה)."),
+    ])
+    para(
+        "You can always see and change the"
+        " spelling, because a different"
+        " spelling is a different number."
+    )
 
     show(R.section("The Four Levels"))
     para(
@@ -145,6 +187,20 @@ def run():
         " not use the modern \"English"
         " gematria\" where A is 1 and B is 2,"
         " which has no ancient roots."
+    )
+    show(R.section("Sources"))
+    para(
+        "Hebrew Bible words, meanings and roots:"
+        " Strong's Hebrew Dictionary (public"
+        " domain). Word counts: original work of"
+        " the Open Scriptures Hebrew Bible,"
+        " available at"
+        " https://github.com/openscriptures/morphhb"
+        " (CC BY 4.0), based on the Westminster"
+        " Leningrad Codex. Verses and"
+        " dictionary entries: Sefaria."
+        " English verses quoted on the cards:"
+        " King James Version."
     )
     para(
         "A reading is a teaching, the way the"

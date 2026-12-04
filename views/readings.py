@@ -34,7 +34,7 @@ def hebrew_ciphers(fixed, rev):
         rows.append(
             (name, hname, note, fwd[key], back[key])
         )
-    show(R.section("Six Old Ways of Counting"))
+    show(R.section("Old Ways of Counting"))
     show(T.cipher_table(rows))
     show(T.swap_line(
         "Alphabet flipped (Atbash)",
@@ -43,6 +43,10 @@ def hebrew_ciphers(fixed, rev):
     show(T.swap_line(
         "Alphabet folded (Albam)",
         M.swapped_text(fixed, "albam"),
+    ))
+    show(T.swap_line(
+        "Each letter moved on (Avgad)",
+        M.swapped_text(fixed, "avgad"),
     ))
     root = M.digital_root(fwd["hechrachi"])
     show(R.note(

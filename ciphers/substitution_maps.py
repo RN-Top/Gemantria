@@ -21,3 +21,9 @@ for i in range(11):
     b = ALEPH_BET[i + 11]
     ALBAM[a] = b
     ALBAM[b] = a
+
+# Avgad: every letter becomes the next one
+# Aleph->Bet, Bet->Gimel, ... Tav->Aleph
+AVGAD = {}
+for i, letter in enumerate(ALEPH_BET):
+    AVGAD[letter] = ALEPH_BET[(i + 1) % 22]

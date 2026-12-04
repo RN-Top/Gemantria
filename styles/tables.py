@@ -223,3 +223,53 @@ def key_word(kw):
         f'<p class="kw-why">{escape(kw.get("why", ""))}</p>'
         "</div>"
     )
+
+
+HINT_KINDS = {
+    "classical": "Taught by the sages",
+    "root": "Same Hebrew root",
+    "mirror": "Read backward",
+    "temurah": "Same letters rearranged",
+    "agree": "Matches several ways of counting",
+    "number": "Same number",
+}
+
+
+def hint_list(hints):
+    """The ranked Remez hints."""
+    if not hints:
+        return ""
+    out = ['<div class="hints">']
+    for h in hints:
+        kind = HINT_KINDS.get(h["kind"], h["kind"])
+        meaning = h.get("meaning", "")
+        root = h.get("root", "")
+        extra = ""
+        if h.get("counting"):
+            extra = " · ".join(h["counting"])
+        out.append(
+            '<div class="hint">'
+            f'<div class="hint-kind">{escape(kind)}</div>'
+            f'<div class="hint-he he" dir="rtl">'
+            f'{escape(h["hebrew"])}</div>'
+        )
+        if h.get("say"):
+            out.append(
+                f'<div class="hint-say">{escape(h["say"])}'
+                f"{' · ' + escape(meaning) if meaning else ''}"
+                "</div>"
+            )
+        out.append(
+            f'<div class="hint-why">{escape(h["why"])}</div>'
+        )
+        if root:
+            out.append(
+                f'<div class="hint-root">{escape(root)}</div>'
+            )
+        if extra:
+            out.append(
+                f'<div class="hint-root">{escape(extra)}</div>'
+            )
+        out.append("</div>")
+    out.append("</div>")
+    return "".join(out)

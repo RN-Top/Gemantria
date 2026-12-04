@@ -1,0 +1,107 @@
+"""Hebrew terms from Jewish life and
+Kabbalah, and Greek terms of the early
+Christian and Gnostic world.
+
+(word, how to say it, meaning, group)
+"""
+
+HEBREW_TERMS = [
+    # The ten sefirot (and Da'at)
+    ("כתר", "keter", "crown", "Sefirah"),
+    ("חכמה", "chokhmah", "wisdom", "Sefirah"),
+    ("בינה", "binah", "understanding", "Sefirah"),
+    ("דעת", "da'at", "knowledge", "Sefirah"),
+    ("חסד", "chesed", "lovingkindness", "Sefirah"),
+    ("גבורה", "gevurah", "strength, judgment", "Sefirah"),
+    ("תפארת", "tiferet", "beauty, harmony", "Sefirah"),
+    ("נצח", "netzach", "endurance, victory", "Sefirah"),
+    ("הוד", "hod", "splendor", "Sefirah"),
+    ("יסוד", "yesod", "foundation", "Sefirah"),
+    ("מלכות", "malkhut", "kingship", "Sefirah"),
+    # Names of God used in Jewish speech
+    ("השם", "Hashem", "the Name, that is, God",
+     "Divine name"),
+    # Levels of the soul
+    ("נפש", "nefesh", "soul, life-breath", "Soul"),
+    ("רוח", "ruach", "spirit, wind", "Soul"),
+    ("נשמה", "neshamah", "breath of life, soul", "Soul"),
+    ("חיה", "chayah", "the living one (soul level)", "Soul"),
+    ("יחידה", "yechidah", "the single one (soul level)", "Soul"),
+    # Kabbalah
+    ("קבלה", "kabbalah", "receiving, tradition", "Kabbalah"),
+    ("זהר", "zohar", "radiance (the Zohar)", "Kabbalah"),
+    ("אין סוף", "ein sof", "without end, the Infinite", "Kabbalah"),
+    ("שכינה", "shekhinah", "the indwelling Presence", "Kabbalah"),
+    ("תיקון", "tikkun", "repair, mending", "Kabbalah"),
+    ("צמצום", "tzimtzum", "contraction, making room", "Kabbalah"),
+    ("ספירה", "sefirah", "emanation, counting", "Kabbalah"),
+    ("עץ חיים", "etz chayim", "Tree of Life", "Kabbalah"),
+    ("גלגול", "gilgul", "turning, rebirth of souls", "Kabbalah"),
+    ("כוונה", "kavanah", "intention, focus", "Kabbalah"),
+    # Holy days
+    ("שבת", "shabbat", "Sabbath, rest", "Holy day"),
+    ("פסח", "pesach", "Passover", "Holy day"),
+    ("שבועות", "shavuot", "Weeks (Pentecost)", "Holy day"),
+    ("סוכות", "sukkot", "Booths", "Holy day"),
+    ("ראש השנה", "rosh hashanah", "head of the year", "Holy day"),
+    ("יום כפור", "yom kippur", "Day of Atonement", "Holy day"),
+    ("חנוכה", "chanukah", "dedication", "Holy day"),
+    ("פורים", "purim", "lots", "Holy day"),
+    # Months
+    ("ניסן", "nisan", "first month (spring)", "Month"),
+    ("אייר", "iyar", "second month", "Month"),
+    ("סיון", "sivan", "third month", "Month"),
+    ("תמוז", "tammuz", "fourth month", "Month"),
+    ("אב", "av", "fifth month", "Month"),
+    ("אלול", "elul", "sixth month", "Month"),
+    ("תשרי", "tishrei", "seventh month (autumn)", "Month"),
+    ("חשון", "cheshvan", "eighth month", "Month"),
+    ("כסלו", "kislev", "ninth month", "Month"),
+    ("טבת", "tevet", "tenth month", "Month"),
+    ("שבט", "shevat", "eleventh month", "Month"),
+    ("אדר", "adar", "twelfth month", "Month"),
+    # Prayer and life
+    ("חי", "chai", "alive, life", "Life"),
+    ("תשובה", "teshuvah", "return, repentance", "Life"),
+    ("תפלה", "tefillah", "prayer", "Life"),
+    ("צדקה", "tzedakah", "righteousness, charity", "Life"),
+    ("מצוה", "mitzvah", "commandment, good deed", "Life"),
+    ("גאולה", "ge'ulah", "redemption", "Life"),
+    ("מזל טוב", "mazal tov", "good fortune", "Life"),
+    ("עולם הבא", "olam ha-ba", "the world to come", "Life"),
+    ("גן עדן", "gan eden", "Garden of Eden, paradise", "Life"),
+]
+
+# (Greek, how to say it, meaning, note)
+GREEK_TERMS = [
+    ("ιησους", "Iesous", "Jesus", "New Testament"),
+    ("χριστος", "Christos", "Christ, anointed",
+     "New Testament"),
+    ("κυριος", "Kyrios", "Lord", "New Testament"),
+    ("πιστις", "pistis", "faith", "New Testament"),
+    ("λογος", "logos", "the Word", "John 1:1"),
+    ("σοφια", "sophia", "wisdom", "New Testament"),
+    ("αγαπη", "agape", "love", "New Testament"),
+    ("ελπις", "elpis", "hope", "New Testament"),
+    ("ζωη", "zoe", "life", "New Testament"),
+    ("φως", "phos", "light", "New Testament"),
+    ("θεος", "theos", "God", "New Testament"),
+    ("αγιος", "hagios", "holy", "New Testament"),
+    ("αγαθος", "agathos", "good", "New Testament"),
+    ("πνευμα", "pneuma", "spirit, breath",
+     "New Testament"),
+    ("σωτηρ", "soter", "savior", "New Testament"),
+    ("εκκλησια", "ekklesia", "church, assembly",
+     "New Testament"),
+    ("αμην", "amen", "amen, truly", "New Testament"),
+    ("ιχθυς", "ichthys", "fish (early Christian sign)",
+     "Early church"),
+    ("περιστερα", "peristera", "dove",
+     "Early church"),
+    ("αω", "alpha omega", "the First and the Last",
+     "Revelation 1:8"),
+    ("αβραξας", "Abraxas", "a Gnostic name of God",
+     "Gnostic"),
+    ("μειθρας", "Meithras", "Mithras", "Mystery cults"),
+    ("νειλος", "Neilos", "the Nile", "Egypt"),
+]

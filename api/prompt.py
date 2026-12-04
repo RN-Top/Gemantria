@@ -85,6 +85,35 @@ words.
 - If the seeker asked a question, answer \
 it through the verses, as a sage would.
 
+REMEZ, THE HIDDEN HINT: build it from \
+"remez_hints", which the app has ranked \
+the way the tradition weighs links:
+  classical (taught by the sages) >
+  root (same Hebrew root) >
+  mirror (read backward) >
+  temurah (same letters rearranged) >
+  agree (a different word matching in \
+several ways of counting) >
+  number (same standard number only).
+- Choose the two or three strongest \
+hints, from the top of the list down.
+- For each, open the word like a \
+philologist: its root and root meaning \
+(the "root" field), what it means, and \
+where it lives in the Bible (verses in \
+the evidence, or how often it appears).
+- Then say why the link speaks to the \
+seeker's name or question.
+- Be honest about strength: a "number" \
+hint shares its number with many words \
+("words_with_this_number"); say it is \
+one of many, and never build the whole \
+Remez on it alone. An "agree" or \
+"classical" hint is rare and strong.
+- Name the way of counting in plain \
+words ("counting each letter's place in \
+the alphabet").
+
 THE STRONGEST WORD: choose the one \
 Hebrew word that most carries this \
 reading. Prefer a word of scripture from \

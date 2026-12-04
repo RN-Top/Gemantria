@@ -5,7 +5,8 @@ spelling. This lists the usual ways, so
 the user can pick the right one:
 1. The Bible's own spelling, if the
    name is a Bible name.
-2. The engine's spelling, both styles.
+2. The standard modern spelling, then
+   the Hebraic one.
 3. Shorter forms with fewer vowel
    letters (vav, yod), as older Hebrew
    often wrote them.
@@ -20,6 +21,25 @@ import re
 from transliteration import en_to_he_rules as RL
 from transliteration.en_to_he import prepare_hebrew
 from transliteration.en_to_he import word_segments
+
+
+def bible_spelling(name):
+    """(Hebrew, how) if every word of the name
+    is a Bible name, else None.
+    """
+    from search.lexicon import fold
+    from search.lexicon import names_by_english
+    words = name.lower().split()
+    if not words:
+        return None
+    if all(w in BIBLE_BY_NAME for w in words):
+        he = " ".join(BIBLE_BY_NAME[w] for w in words)
+        return he, "as written in the Bible"
+    found = names_by_english()
+    if all(fold(w) in found for w in words):
+        he = " ".join(found[fold(w)] for w in words)
+        return he, "a Bible name (Strong's)"
+    return None
 
 # "Michael (angel)" is found as "michael"
 BIBLE_BY_NAME = {
@@ -100,12 +120,11 @@ def hebrew_spellings(name):
             add(s, how)
         return found
 
-    words = name.lower().split()
-    if all(w in BIBLE_BY_NAME for w in words):
-        add(" ".join(BIBLE_BY_NAME[w] for w in words),
-            "as written in the Bible")
+    bible = bible_spelling(name)
+    if bible:
+        add(*bible)
 
-    for style in ("hebraic", "modern"):
+    for style in ("modern", "hebraic"):
         sp, _ = prepare_hebrew(name, style)
         add(sp, f"{style} style")
         add(english_short(name, style),
