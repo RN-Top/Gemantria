@@ -228,8 +228,9 @@ def make_card(name, hebrew, number, word=None,
 
     if word and word.get("he"):
         _rule(d, 925, 240)
-        _center(d, 955, label,
-                _font("Cinzel.ttf", 30, "Bold"), RUBRIC)
+        lab = _fit(d, label, lambda s: _font("Cinzel.ttf", s, "Bold"),
+                   30, W - 220)
+        _center(d, 955, label, lab, RUBRIC)
         wf = _he_font(120)
         t = _he_text(word["he"])
         w = d.textlength(t, font=wf, **_he_kw())

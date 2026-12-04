@@ -1804,3 +1804,44 @@ header[data-testid="stHeader"] {
   background: rgba(255, 248, 230, 0.7) !important;
   border: 1px solid var(--gold);
 }
+
+/* ---------- Compare two names ---------- */
+
+.pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.8rem 0 0.2rem;
+}
+
+.pair-side {
+  text-align: center;
+  flex: 1;
+}
+
+.pair-name {
+  font-family: "EB Garamond", serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+
+.pair-he {
+  font-family: "Frank Ruhl Libre", serif;
+  font-size: 2.2rem;
+  color: var(--rubric);
+}
+
+.pair-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pair-plus {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 2rem;
+  color: var(--gold);
+}

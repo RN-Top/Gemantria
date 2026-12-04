@@ -291,11 +291,15 @@ def run():
     show(R.section("Look Up Any Name"))
     mode = st.radio(
         "What do you want to find?",
-        ["Name to number", "Number to names"],
+        ["Name to number", "Number to names",
+         "Compare two names"],
         horizontal=True,
         key="any_mode",
     )
     if mode == "Name to number":
         name_mode()
-    else:
+    elif mode == "Number to names":
         number_mode()
+    else:
+        from views import compare_page
+        compare_page.run()

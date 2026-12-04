@@ -272,6 +272,15 @@ def test_signs_collect():
     assert rows[0]["how"] == "the Hebrew word"
 
 
+def test_compare():
+    from search.compare import compare, spell
+    assert spell("David") == ("דוד", "as written in the Bible")
+    c = compare("Wine", "יין", "Secret", "סוד")
+    assert c["together"] == 140
+    assert any(v == 70 for v, *_ in c["same_way"])
+    assert c["a"]["totals"]["hechrachi"] == 70
+
+
 if __name__ == "__main__":
     test_tables()
     test_swaps()
@@ -290,4 +299,5 @@ if __name__ == "__main__":
     test_name_rules()
     test_lexicon_and_remez()
     test_signs_collect()
+    test_compare()
     print("All checks passed.")
