@@ -147,11 +147,22 @@ def _card(s, n, reading=None):
     return "".join(parts)
 
 
+def news(topic, api_key):
+    """Today's stories for a topic, searched
+    once a day and shared by both modes."""
+    store = st.session_state.setdefault("news", {})
+    key = f"{topic}|{date.today()}"
+    if key not in store:
+        model = _secret("ANTHROPIC_MODEL", DEFAULT_MODEL)
+        with st.spinner("Searching today's news…"
+                        " (up to a minute)"):
+            store[key] = find_news(topic, api_key, model)
+    return store[key]
+
+
 def _search(n, topic, api_key):
     model = _secret("ANTHROPIC_MODEL", DEFAULT_MODEL)
-    with st.spinner("Searching today's news…"
-                    " (up to a minute)"):
-        stories = score_all(find_news(topic, api_key, model), n)
+    stories = score_all(news(topic, api_key), n)
     hits = [s for s in stories if s["score"] >= 0]
     result = {"stories": stories, "summary": "",
               "readings": {}}
@@ -164,16 +175,8 @@ def _search(n, topic, api_key):
     return result
 
 
-def run():
-    show(R.section("Signs in Today's News"))
-    show(R.note(
-        "The app searches the news, spells the"
-        " key words of each story in Hebrew,"
-        " counts them, and reads the stories"
-        " whose words reach your number. These"
-        " are hints to reflect on, not proof of"
-        " prophecy."
-    ))
+def number_mode(api_key):
+    """Look for one number in today's news."""
     n = int(st.number_input(
         "Number to look for",
         min_value=1, max_value=99999,
@@ -186,14 +189,7 @@ def run():
         " weather, Israel",
         key="signs_topic",
     ).strip()
-
-    api_key = _secret("ANTHROPIC_API_KEY")
     if not api_key:
-        show(R.note(
-            "Searching needs the app's"
-            " ANTHROPIC_API_KEY in Streamlit"
-            " Secrets."
-        ))
         return
 
     key = f"{n}|{topic}|{date.today()}"
@@ -234,3 +230,32 @@ def run():
         ):
             for s in rest:
                 show(_card(s, n))
+
+
+def run():
+    show(R.section("Signs in Today's News"))
+    mode = st.radio(
+        "How to look",
+        ["Find today's patterns",
+         "Look for one number"],
+        horizontal=True,
+        key="signs_mode",
+    )
+    api_key = _secret("ANTHROPIC_API_KEY")
+    if not api_key:
+        show(R.note(
+            "Searching the news needs the app's"
+            " ANTHROPIC_API_KEY in Streamlit"
+            " Secrets."
+        ))
+    if mode == "Find today's patterns":
+        from views import signs_patterns_page
+        signs_patterns_page.run(api_key)
+    else:
+        show(R.note(
+            "The app searches the news, spells the"
+            " key words of each story in Hebrew,"
+            " counts them, and reads the stories"
+            " whose words reach your number."
+        ))
+        number_mode(api_key)

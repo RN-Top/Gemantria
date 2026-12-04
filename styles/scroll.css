@@ -1845,3 +1845,16 @@ header[data-testid="stHeader"] {
   font-size: 2rem;
   color: var(--gold);
 }
+
+.pattern-num {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--rubric);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.sign .w-echo a {
+  color: var(--ink-soft) !important;
+}

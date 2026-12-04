@@ -281,6 +281,23 @@ def test_compare():
     assert c["a"]["totals"]["hechrachi"] == 70
 
 
+def test_patterns():
+    from search.patterns import find_patterns, by_chance
+    stories = [
+        {"headline": "A", "key_words": [
+            {"word": "peace", "hebrew": "שלום"}]},
+        {"headline": "B", "key_words": [
+            {"word": "peace", "hebrew": "שלום"}]},
+    ]
+    # the same word twice is not a pattern
+    assert find_patterns(stories) == []
+    stories[1]["key_words"].append(
+        {"word": "bird", "hebrew": "צפור"})
+    p = find_patterns(stories)
+    assert p[0]["value"] == 376 and p[0]["stories"] == 2
+    assert by_chance(1) == 0
+
+
 if __name__ == "__main__":
     test_tables()
     test_swaps()
@@ -300,4 +317,5 @@ if __name__ == "__main__":
     test_lexicon_and_remez()
     test_signs_collect()
     test_compare()
+    test_patterns()
     print("All checks passed.")

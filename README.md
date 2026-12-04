@@ -13,10 +13,10 @@ Built with Python and Streamlit.
 
 | Tab | What it does | Main file |
 |---|---|---|
-| Your Reading | Name or word → Hebrew spelling → eleven counts → ranked hints → a Pardes reading you can save | `views/reading_page.py` |
-| Any Name | Name → its number, or number → every Bible word, term and name that reaches it | `views/search_page.py` |
+| Your Reading | Name or word → Hebrew spelling → eleven counts → ranked hints → a Pardes reading you can save as a page, text or picture card, and share by link | `views/reading_page.py` |
+| Any Name | Name → its number, number → every Bible word, term and name that reaches it, or two names compared | `views/search_page.py`, `views/compare_page.py` |
 | 666 | All the 666s (or any number), a reading of the number, a name tester, the history | `views/number_page.py` |
-| Signs | Words of today's news counted in Hebrew, with meanings and readings | `views/signs_page.py` |
+| Signs | Today's headlines counted in Hebrew: the numbers where different stories meet (with a chance check), or one number searched in the news | `views/signs_patterns_page.py`, `views/signs_page.py` |
 | Scripture Codes | The real codes of the Bible (Revelation 13, Matthew 1, Jeremiah's Atbash, ...) with why they were written | `views/codes_page.py` |
 | How It Works | The method, the spelling rules, the history and the sources | `views/about_page.py` |
 
@@ -30,7 +30,8 @@ search/             the Bible word list, number lookups, Remez hints
 api/                Sefaria, the Claude API (readings, news search)
 data/               word lists, names, places, terms, meanings
 views/              one file per tab, plus shared page pieces
-styles/             the parchment look (CSS) and HTML pieces
+styles/             the parchment look (CSS), HTML pieces, picture cards
+assets/fonts/       fonts for the picture cards (SIL Open Font License)
 tests/              checks for every number and rule
 tools/              rebuilds data/lexicon.json from the sources
 .streamlit/         theme (always light parchment)
@@ -60,7 +61,8 @@ The user can always see and change the spelling.
 ANTHROPIC_API_KEY = "sk-ant-..."
 ```
 
-Needed for readings and the Signs news search.
+Needed for readings and the Signs news search
+(Signs uses Claude's web search: a few cents a search).
 Optional: `ANTHROPIC_MODEL`. Never put the key in
 GitHub.
 
