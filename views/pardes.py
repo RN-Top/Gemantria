@@ -56,8 +56,11 @@ def _draw(reading, evidence, key, voice="clear"):
     save_buttons(reading, evidence, key)
 
 
-def show_reading(evidence, key):
-    """Seal button, then the reading."""
+def show_reading(evidence, key, place="read"):
+    """Seal button, then the reading.
+    place keeps widget keys apart when the
+    seal appears on more than one tab.
+    """
     api_key = _secret("ANTHROPIC_API_KEY")
     if not api_key:
         show(R.note(
@@ -71,7 +74,7 @@ def show_reading(evidence, key):
     label = st.radio(
         "Voice of the reading",
         list(VOICE_LABELS),
-        key="voice",
+        key=f"{place}_voice",
     )
     voice = VOICE_LABELS[label]
     key = f"{key}|{voice}"
@@ -84,7 +87,8 @@ def show_reading(evidence, key):
         return
 
     show(R.note("Tap the seal for your reading."))
-    if not st.button("Break the Seal"):
+    if not st.button("Break the Seal",
+                     key=f"{place}_seal"):
         return
     model = _secret("ANTHROPIC_MODEL", DEFAULT_MODEL)
     with st.spinner("The scroll is being read…"
