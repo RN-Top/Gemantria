@@ -1790,3 +1790,10 @@ header[data-testid="stHeader"] {
   font-size: 0.85rem;
   color: var(--ink-soft);
 }
+
+.w-echo {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin-left: 0.6rem;
+}

@@ -20,9 +20,11 @@ from api.signs import MAX_SEARCHES
 from api.signs import find_news
 from api.signs_read import read_hits
 from search import lexicon as L
+from search.name_index import english_name
 from search.name_index import gloss
 from search.news_terms import score_all
 from styles import render as R
+from data.number_meanings import MEANINGS
 from views.claims import claims
 
 
@@ -55,6 +57,50 @@ def _evidence(n):
     }
 
 
+def _echo(value, spelling):
+    """The main Bible word sharing a number,
+    as plain words: 'like שלום (peace)'."""
+    pool = L.meaningful(L.by_value("hechrachi").get(value, []))
+    pool = [x for x in pool if x["he"] != spelling]
+    if not pool:
+        return ""
+    w = pool[0]
+    return (
+        f' <span class="w-echo">· same number as'
+        f' <span class="he" dir="rtl">{escape(w["he"])}</span>'
+        f' ({escape(gloss(w, 32))})</span>'
+    )
+
+
+def about_number(n):
+    """What the number means, before any search."""
+    show(R.section(f"About {n}"))
+    if n in MEANINGS:
+        show(f'<p class="about">{escape(MEANINGS[n])}</p>')
+    pool = L.meaningful(
+        L.by_value("hechrachi").get(n, []), names=True
+    )[:6]
+
+    def line(w):
+        he = f'<span class="he" dir="rtl">{escape(w["he"])}</span>'
+        if w["name"]:
+            return f"<li>{he} {escape(english_name(w))} (a name)</li>"
+        return (f"<li>{he} ({escape(w['say'])}):"
+                f" {escape(gloss(w, 50))}</li>")
+
+    if pool:
+        items = "".join(line(w) for w in pool)
+        show(
+            f'<p class="about">Words of the Bible that'
+            f" count to {n}:</p>"
+            f'<ul class="sign-words">{items}</ul>'
+        )
+    elif n not in MEANINGS:
+        show(R.note(
+            f"No common Bible word counts to {n}."
+        ))
+
+
 def _word_line(w, n):
     if w["hit"]:
         h = w["hit"]
@@ -63,12 +109,14 @@ def _word_line(w, n):
             f' → <span class="he" dir="rtl">'
             f'{escape(h["spelling"])}</span> = {n}'
             f' <span class="w-how">({escape(h["how"])},'
-            f' {escape(h["method"])})</span></li>'
+            f' {escape(h["method"])})</span>'
+            f'{_echo(n, h["spelling"])}</li>'
         )
     return (
         f'<li>{escape(w["word"])} → <span class="he"'
         f' dir="rtl">{escape(w["spelling"])}</span>'
-        f' = {w["value"]}</li>'
+        f' = {w["value"]}'
+        f'{_echo(w["value"], w["spelling"])}</li>'
     )
 
 
@@ -131,6 +179,7 @@ def run():
         min_value=1, max_value=99999,
         value=666, step=1, key="signs_number",
     ))
+    about_number(n)
     topic = st.text_input(
         "Topic (optional)",
         placeholder="e.g. the economy, space,"
