@@ -2,9 +2,6 @@
 
 BIBLE: Hebrew spellings as written in
 the Hebrew Bible (consonants only).
-HISTORY: people from the past only. No
-living people are listed.
-FIRST: common American first names.
 """
 
 # (English, Hebrew as in scripture)
@@ -88,81 +85,4 @@ BIBLE = [
     ("Nehemiah", "נחמיה"), ("Job", "איוב"),
     ("Michael (angel)", "מיכאל"),
     ("Gabriel (angel)", "גבריאל"),
-]
-
-# People from history (all long dead)
-HISTORY = [
-    "Nero", "Caesar", "Augustus", "Caligula",
-    "Constantine", "Cleopatra", "Alexander",
-    "Herod", "Pilate", "Plato", "Aristotle",
-    "Socrates", "Pythagoras", "Euclid",
-    "Archimedes", "Hannibal", "Attila",
-    "Charlemagne", "Genghis Khan",
-    "Columbus", "Shakespeare", "Leonardo",
-    "Michelangelo", "Galileo", "Newton",
-    "Napoleon", "Mozart", "Beethoven",
-    "Bach", "Darwin", "Freud", "Marx",
-    "Lenin", "Stalin", "Hitler",
-    "Mussolini", "Churchill", "Gandhi",
-    "Einstein", "Tesla", "Edison",
-    "Lincoln", "Washington", "Jefferson",
-    "Franklin", "Houdini", "Rasputin",
-    "Nostradamus", "Paracelsus",
-    "Copernicus", "Kepler", "Dante",
-    "Machiavelli", "Joan of Arc",
-    "Elvis Presley", "Marilyn Monroe",
-    "John Lennon", "Martin Luther",
-    "Martin Luther King",
-]
-
-# Common American first names
-FIRST = [
-    "James", "John", "Robert", "Michael",
-    "William", "David", "Richard", "Joseph",
-    "Thomas", "Charles", "Christopher",
-    "Daniel", "Matthew", "Anthony", "Mark",
-    "Donald", "Steven", "Paul", "Andrew",
-    "Joshua", "Kevin", "Brian", "George",
-    "Edward", "Ryan", "Jacob", "Gary",
-    "Nicholas", "Eric", "Jonathan",
-    "Stephen", "Larry", "Justin", "Scott",
-    "Brandon", "Benjamin", "Samuel",
-    "Gregory", "Frank", "Alexander",
-    "Raymond", "Patrick", "Jack", "Dennis",
-    "Jerry", "Tyler", "Aaron", "Jose",
-    "Adam", "Nathan", "Henry", "Zachary",
-    "Peter", "Kyle", "Noah", "Ethan",
-    "Jeremy", "Walter", "Christian",
-    "Keith", "Roger", "Terry", "Austin",
-    "Sean", "Carl", "Harold", "Dylan",
-    "Arthur", "Jordan", "Jesse", "Bruce",
-    "Gabriel", "Logan", "Alan", "Juan",
-    "Albert", "Elijah", "Wayne", "Vincent",
-    "Mason", "Roy", "Ralph", "Russell",
-    "Philip", "Liam", "Lucas", "Owen",
-    "Mary", "Patricia", "Jennifer", "Linda",
-    "Elizabeth", "Barbara", "Susan",
-    "Jessica", "Sarah", "Karen", "Lisa",
-    "Nancy", "Betty", "Sandra", "Margaret",
-    "Ashley", "Kimberly", "Emily", "Donna",
-    "Michelle", "Carol", "Amanda",
-    "Melissa", "Deborah", "Stephanie",
-    "Dorothy", "Rebecca", "Sharon", "Laura",
-    "Cynthia", "Amy", "Kathleen", "Angela",
-    "Shirley", "Brenda", "Emma", "Anna",
-    "Pamela", "Nicole", "Samantha",
-    "Katherine", "Christine", "Helen",
-    "Rachel", "Carolyn", "Janet", "Maria",
-    "Catherine", "Heather", "Diane",
-    "Olivia", "Julie", "Joyce", "Victoria",
-    "Ruth", "Virginia", "Lauren", "Kelly",
-    "Christina", "Joan", "Evelyn", "Judith",
-    "Andrea", "Hannah", "Megan", "Martha",
-    "Madison", "Teresa", "Gloria", "Ann",
-    "Abigail", "Sophia", "Alice", "Judy",
-    "Isabella", "Julia", "Grace", "Amber",
-    "Danielle", "Natalie", "Diana",
-    "Brittany", "Kayla", "Alexis", "Marie",
-    "Erin", "Maya", "Ava", "Mia",
-    "Charlotte", "Harper", "Chloe",
 ]

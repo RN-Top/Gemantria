@@ -1,7 +1,7 @@
 """Gematria Oracle: the scroll page.
 
-Four tabs: the personal reading, number
-search, the number 666, and how it works.
+Four tabs: the personal reading, any-name
+lookup, the number 666, and how it works.
 """
 
 import streamlit as st
@@ -32,7 +32,7 @@ show(R.title(
 ))
 
 tab_read, tab_num, tab_666, tab_how = st.tabs([
-    "Your Reading", "Number Search",
+    "Your Reading", "Any Name",
     "666", "How It Works",
 ])
 

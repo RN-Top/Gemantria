@@ -89,10 +89,13 @@ def run():
         for word in segs:
             row = [f"{e} → {h or '∅'}" for e, h in word]
             st.write(" · ".join(row))
+        ek = f"edit_{script}_{phrase}"
+        # A spelling sent from the Any Name
+        # tab is already in session state.
+        if ek not in st.session_state:
+            st.session_state[ek] = auto
         fixed = st.text_input(
-            "Your spelling",
-            value=auto,
-            key=f"edit_{script}_{phrase}",
+            "Your spelling", key=ek,
         )
 
     if script == "Hebrew":

@@ -14,7 +14,6 @@ from ciphers import methods as M
 from ciphers.letter_lore import lore
 from ciphers.roman import roman_total
 from data.names import BIBLE
-from search.number_search import search
 from api.prompt import VOICES
 from transliteration.variants import defective
 from transliteration.variants import hebrew_spellings
@@ -143,22 +142,20 @@ def test_666():
     assert roman_total("VICARIUS FILII DEI") == 666
     assert defective("דויד") == "דד"
     assert defective("שלום") == "שלם"
-    assert len(hebrew_spellings("Michael")) == 4
+    dav = hebrew_spellings("David")
+    assert dav[0] == ("דוד", "as written in the Bible")
+    assert hebrew_spellings("Michael")[0][0] == "מיכאל"
+    assert "דוד" in [x[0] for x in hebrew_spellings("דויד")]
     sp = hebrew_spellings("נרון קסר")
     assert sp[0][0] == "נרון קסר"
 
 
-def test_number_search():
-    r = search(26, "hechrachi")
-    assert r["history"] == [] or r["history"]
-    r = search(345, "hechrachi")
-    assert ("Moses", "משה") in r["bible"]
-    r = search(14, "hechrachi")
-    assert ("David", "דוד") in r["bible"]
-    for en, he in BIBLE:
-        assert he.strip(), en
-    r = search(666, "greek")
-    assert r["bible"] == []
+def test_bible_names():
+    vals = {en: M.total(he, "hechrachi")
+            for en, he in BIBLE}
+    assert vals["Moses"] == 345
+    assert vals["David"] == 14
+    assert vals["Esau"] == 376
     assert set(VOICES) == {"clear", "talmud", "kabbalah"}
 
 
@@ -174,5 +171,5 @@ if __name__ == "__main__":
     test_parse()
     test_lore_and_classics()
     test_666()
-    test_number_search()
+    test_bible_names()
     print("All checks passed.")
