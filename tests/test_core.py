@@ -15,6 +15,7 @@ from ciphers.letter_lore import lore
 from ciphers.roman import roman_total
 from data.names import BIBLE
 from api.prompt import VOICES
+from search.name_index import build
 from transliteration.variants import defective
 from transliteration.variants import hebrew_spellings
 from ciphers.greek_letters import VALUES
@@ -145,6 +146,9 @@ def test_666():
     dav = hebrew_spellings("David")
     assert dav[0] == ("דוד", "as written in the Bible")
     assert hebrew_spellings("Michael")[0][0] == "מיכאל"
+    kev = [x[0] for x in hebrew_spellings("Kevin")]
+    assert "קין" not in kev, kev
+    assert "דוד" in [x[0] for x in hebrew_spellings("Dovid")]
     assert "דוד" in [x[0] for x in hebrew_spellings("דויד")]
     sp = hebrew_spellings("נרון קסר")
     assert sp[0][0] == "נרון קסר"
@@ -157,6 +161,10 @@ def test_bible_names():
     assert vals["David"] == 14
     assert vals["Esau"] == 376
     assert set(VOICES) == {"clear", "talmud", "kabbalah"}
+    idx = build("hechrachi")
+    assert ("David", "דוד", "as written in the Bible") \
+        in idx[14]["bible"]
+    assert len(idx) > 300
 
 
 if __name__ == "__main__":

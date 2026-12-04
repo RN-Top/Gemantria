@@ -15,7 +15,11 @@ from ciphers.sofit import apply_sofit
 from ciphers.sofit import is_hebrew
 from ciphers.sofit import to_base
 from data.names import BIBLE
+import re
+
+from transliteration import en_to_he_rules as RL
 from transliteration.en_to_he import prepare_hebrew
+from transliteration.en_to_he import word_segments
 
 # "Michael (angel)" is found as "michael"
 BIBLE_BY_NAME = {
@@ -55,6 +59,31 @@ def _shorter(text):
     return out
 
 
+def _is_vowel(src):
+    if src in RL.VOWEL_PAIRS:
+        return True
+    return len(src) == 1 and src in "aeiou"
+
+
+def english_short(name, style):
+    """Shorter spelling from English: only
+    vowel letters made from English vowels
+    inside a word are dropped. Consonant
+    V, W and Y are always kept.
+    """
+    words = []
+    for w in re.findall(r"[A-Za-z]+", name):
+        segs = word_segments(w, style)
+        n = len(segs)
+        parts = []
+        for k, (src, heb) in enumerate(segs):
+            if _is_vowel(src) and 0 < k < n - 1:
+                heb = heb.replace("ו", "").replace("י", "")
+            parts.append(heb)
+        words.append("".join(parts))
+    return apply_sofit(" ".join(x for x in words if x))
+
+
 def hebrew_spellings(name):
     """[(spelling, how), ...] without repeats."""
     found = []
@@ -79,6 +108,6 @@ def hebrew_spellings(name):
     for style in ("hebraic", "modern"):
         sp, _ = prepare_hebrew(name, style)
         add(sp, f"{style} style")
-        for s, how in _shorter(sp):
-            add(s, f"{style} style, {how}")
+        add(english_short(name, style),
+            f"{style} style, fewer vowel letters")
     return found

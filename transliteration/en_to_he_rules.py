@@ -95,6 +95,7 @@ VOWEL_PAIRS = {
     "oa": "ו",
     "au": "ו",
     "aw": "ו",
+    "oe": "ו",   # Joe
 }
 
 # Pairs only joined at the end of a word

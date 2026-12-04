@@ -1,9 +1,11 @@
-"""The Any Name tab.
+"""The Any Name tab. Two directions:
 
-Type any name, today's names included.
-Pick the right Hebrew spelling, see its
-number, and see what in scripture
-shares that number.
+- Name to number: type any name, pick
+  the spelling, see its number and what
+  in scripture shares it.
+- Number to names: type a number, see
+  Bible names, first names, last names,
+  full names and Torah words that reach it.
 """
 
 from html import escape
@@ -19,6 +21,8 @@ from styles import tables as T
 from transliteration.en_to_gr import prepare_greek
 from transliteration.variants import hebrew_spellings
 from views import index_cache as C
+from search.name_index import METHODS
+from search.name_index import build
 from views.claims import claims
 
 SCOPE = "Torah (fast)"
@@ -152,8 +156,7 @@ def _shares(std):
         ))
 
 
-def run():
-    show(R.section("Look Up Any Name"))
+def name_mode():
     name = st.text_input(
         "Any name: yours, a friend's,"
         " anyone's",
@@ -178,3 +181,137 @@ def run():
         "Then open the Your Reading tab"
         " at the top."
     ))
+
+
+@st.cache_resource(show_spinner=False)
+def _index(method):
+    return build(method)
+
+
+def _name_chips(rows, limit=40):
+    return _chips([
+        (name, sp, how) for name, sp, how in rows[:limit]
+    ])
+
+
+def _full_names(index, target, limit=30):
+    """First + last pairs that reach it."""
+    firsts = {}
+    lasts = {}
+    for v, groups in index.items():
+        for name, sp, _ in groups.get("first", []):
+            firsts.setdefault(name, []).append((v, sp))
+        for name, sp, _ in groups.get("last", []):
+            lasts.setdefault(name, []).append((v, sp))
+    by_value = {}
+    for name, opts in lasts.items():
+        for v, sp in opts:
+            by_value.setdefault(v, []).append((name, sp))
+    out = []
+    used_last = set()
+    # One full name per first name, and
+    # each last name used once, for variety
+    for first, opts in firsts.items():
+        pick = None
+        for v, sp in opts:
+            for last, lsp in by_value.get(target - v, []):
+                if last not in used_last:
+                    pick = (last, sp, lsp)
+                    break
+            if pick:
+                break
+        if pick:
+            last, sp, lsp = pick
+            used_last.add(last)
+            out.append((
+                f"{first} {last}",
+                f"{sp} {lsp}",
+                "first + last name",
+            ))
+            if len(out) >= limit:
+                break
+    return out
+
+
+def number_mode():
+    target = int(st.number_input(
+        "Number",
+        min_value=1, max_value=99999,
+        value=666, step=1,
+        key="search_number",
+    ))
+    label = st.radio(
+        "Way of counting",
+        list(METHODS),
+        horizontal=True,
+        key="search_method",
+    )
+    method = METHODS[label]
+    with st.spinner("Counting the names…"):
+        index = _index(method)
+    groups = index.get(target, {})
+    found = False
+
+    for name, alpha, sp, v, note in claims():
+        if v == target:
+            found = True
+            show(R.banner(f"{name}: {sp} = {v}"))
+
+    titles = [
+        ("bible", "Names from the Bible"),
+        ("first", "First names"),
+        ("last", "Last names"),
+    ]
+    for key, title in titles:
+        rows = groups.get(key, [])
+        if rows:
+            found = True
+            show(R.section(title))
+            show(_name_chips(rows))
+
+    full = _full_names(index, target)
+    if full:
+        found = True
+        show(R.section("Full names"))
+        show(_name_chips(full))
+
+    if method != "greek":
+        with st.spinner("Searching the Torah (the"
+                        " first time takes a"
+                        " minute)…"):
+            words, _, _ = C.load_index(SCOPE)
+            vg = C.value_groups(SCOPE, method)
+        hits = vg.get(target, [])[:SHOW_WORDS]
+        if hits:
+            found = True
+            show(R.section("Words of the Torah"))
+            show(_chips([
+                ("", w, f"×{words[w][0]} · "
+                 + words[w][1][0])
+                for w in hits
+            ]))
+
+    if found:
+        show(R.note(
+            "Under each English name is the"
+            " Hebrew spelling that reaches the"
+            " number. To read one, switch to"
+            " Name to number above and type it."
+        ))
+    else:
+        show(R.note("Nothing reaches this number"
+                    " exactly. Try a nearby one."))
+
+
+def run():
+    show(R.section("Look Up Any Name"))
+    mode = st.radio(
+        "What do you want to find?",
+        ["Name to number", "Number to names"],
+        horizontal=True,
+        key="any_mode",
+    )
+    if mode == "Name to number":
+        name_mode()
+    else:
+        number_mode()
