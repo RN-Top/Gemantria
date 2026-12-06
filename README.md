@@ -16,7 +16,7 @@ Built with Python and Streamlit.
 | Your Reading | Name or word → Hebrew spelling → eleven counts → ranked hints → a Pardes reading you can save as a page, text or picture card, and share by link | `views/reading_page.py` |
 | Any Name | Name → its number, number → every Bible word, term and name that reaches it, or two names compared | `views/search_page.py`, `views/compare_page.py` |
 | 666 | All the 666s (or any number), a reading of the number, a name tester, the history | `views/number_page.py` |
-| Signs | Today's headlines counted in Hebrew: the numbers where different stories meet (with a chance check), or one number searched in the news | `views/signs_patterns_page.py`, `views/signs_page.py` |
+| Signs | The whole world's news counted in Hebrew three ways: the numbers where different stories meet, each with its odds, a check against 200 random news days, its Bible words and their first verses; or one number searched in the news | `views/signs_patterns_page.py`, `views/signs_page.py` |
 | Scripture Codes | The real codes of the Bible (Revelation 13, Matthew 1, Jeremiah's Atbash, ...) with why they were written | `views/codes_page.py` |
 | How It Works | The method, the spelling rules, the history and the sources | `views/about_page.py` |
 

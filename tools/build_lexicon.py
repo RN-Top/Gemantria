@@ -10,11 +10,14 @@ Sources:
   Bible (CC BY 4.0), github.com/openscriptures/morphhb
 
 Each row: [id, hebrew, translit, meaning,
-           renderings, root_ids, count, is_name]
+           renderings, root_ids, count, is_name,
+           first_ref, first_verse]
+first_ref is the word's first appearance in
+Tanakh order ("Genesis 1:1"); first_verse is
+that verse in plain Hebrew letters.
 """
 
 import collections
-import glob
 import json
 import re
 import sys
@@ -25,6 +28,70 @@ from ciphers.sofit import apply_sofit  # noqa: E402
 from ciphers.sofit import strip_niqqud  # noqa: E402
 
 NOT_HEBREW = re.compile("[^א-ת ]")
+
+# OSIS book code -> Sefaria name, Tanakh order
+BOOKS = [
+    ("Gen", "Genesis"), ("Exod", "Exodus"),
+    ("Lev", "Leviticus"), ("Num", "Numbers"),
+    ("Deut", "Deuteronomy"), ("Josh", "Joshua"),
+    ("Judg", "Judges"), ("1Sam", "I Samuel"),
+    ("2Sam", "II Samuel"), ("1Kgs", "I Kings"),
+    ("2Kgs", "II Kings"), ("Isa", "Isaiah"),
+    ("Jer", "Jeremiah"), ("Ezek", "Ezekiel"),
+    ("Hos", "Hosea"), ("Joel", "Joel"),
+    ("Amos", "Amos"), ("Obad", "Obadiah"),
+    ("Jonah", "Jonah"), ("Mic", "Micah"),
+    ("Nah", "Nahum"), ("Hab", "Habakkuk"),
+    ("Zeph", "Zephaniah"), ("Hag", "Haggai"),
+    ("Zech", "Zechariah"), ("Mal", "Malachi"),
+    ("Ps", "Psalms"), ("Prov", "Proverbs"),
+    ("Job", "Job"), ("Song", "Song of Songs"),
+    ("Ruth", "Ruth"), ("Lam", "Lamentations"),
+    ("Eccl", "Ecclesiastes"), ("Esth", "Esther"),
+    ("Dan", "Daniel"), ("Ezra", "Ezra"),
+    ("Neh", "Nehemiah"), ("1Chr", "I Chronicles"),
+    ("2Chr", "II Chronicles"),
+]
+
+VERSE = re.compile(r'<verse osisID="([^"]+)">(.*?)</verse>', re.S)
+WORD = re.compile(r'<w ([^>]*)>([^<]*)</w>')
+LEMMA = re.compile(r'lemma="([^"]+)"')
+
+
+def _plain(word):
+    """Surface word to plain letters."""
+    word = word.replace("/", "")
+    return NOT_HEBREW.sub("", strip_niqqud(word))
+
+
+def scan_bible(wlc_dir):
+    """Counts and first appearance of every
+    lemma, reading the books in Tanakh order."""
+    freq = collections.Counter()
+    first = {}
+    for code, name in BOOKS:
+        text = Path(f"{wlc_dir}/{code}.xml").read_text(
+            encoding="utf-8")
+        for osis, body in VERSE.findall(text):
+            _, ch, vs = osis.split(".")
+            ref = f"{name} {ch}:{vs}"
+            words = WORD.findall(body)
+            plain = " ".join(
+                p for p in (_plain(w) for _, w in words) if p
+            )
+            for attrs, _ in words:
+                m = LEMMA.search(attrs)
+                if not m:
+                    continue
+                for part in m.group(1).split("/"):
+                    n = re.match(r"\s*(\d+)", part)
+                    if not n:
+                        continue
+                    key = "H" + n.group(1)
+                    freq[key] += 1
+                    if key not in first:
+                        first[key] = (ref, plain)
+    return freq, first
 
 
 def short(text, limit):
@@ -38,14 +105,7 @@ def main(strongs_js, wlc_dir, out):
     js = Path(strongs_js).read_text(encoding="utf-8")
     dic = json.loads(js[js.index("{"): js.rindex("}") + 1])
 
-    freq = collections.Counter()
-    for f in glob.glob(f"{wlc_dir}/*.xml"):
-        text = Path(f).read_text(encoding="utf-8")
-        for lem in re.findall(r'<w [^>]*lemma="([^"]+)"', text):
-            for part in lem.split("/"):
-                m = re.match(r"\s*(\d+)", part)
-                if m:
-                    freq["H" + m.group(1)] += 1
+    freq, seen = scan_bible(wlc_dir)
 
     rows = []
     for key, e in dic.items():
@@ -71,6 +131,8 @@ def main(strongs_js, wlc_dir, out):
             short(e.get("strongs_def", ""), 110),
             short(e.get("kjv_def", ""), 70),
             roots, freq[key], is_name,
+            seen.get(key, ("", ""))[0],
+            seen.get(key, ("", ""))[1],
         ])
     rows.sort(key=lambda r: int(r[0][1:]))
     Path(out).write_text(

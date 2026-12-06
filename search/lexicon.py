@@ -38,6 +38,8 @@ def words():
             "roots": r[5], "count": r[6],
             "name": r[7],
             "particle": r[1] in PARTICLES,
+            "ref": r[8] if len(r) > 8 else "",
+            "verse": r[9] if len(r) > 9 else "",
         })
     return out
 

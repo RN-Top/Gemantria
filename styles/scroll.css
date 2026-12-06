@@ -1858,3 +1858,22 @@ header[data-testid="stHeader"] {
 .sign .w-echo a {
   color: var(--ink-soft) !important;
 }
+
+.pattern-way {
+  text-align: center;
+  font-variant: small-caps;
+  color: var(--ink-soft);
+  margin-bottom: 0.3rem;
+}
+
+.pattern-chance {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.85rem;
+  color: var(--rubric);
+  margin: 0.15rem 0;
+}
+
+.sign-reflect p {
+  font-style: italic;
+  margin: 0.3rem 0;
+}

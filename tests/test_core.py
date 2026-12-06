@@ -296,6 +296,14 @@ def test_patterns():
     p = find_patterns(stories)
     assert p[0]["value"] == 376 and p[0]["stories"] == 2
     assert by_chance(1) == 0
+    assert 0 <= p[0]["beats_chance"] <= 100
+    # rearranged letters are one witness, not many
+    from search.patterns import _ways
+    assert _ways(["קרב", "בקר"], "hechrachi") == [
+        "Mispar Hechrachi"]
+    # every Bible word knows its first verse
+    light = L.find("אור")
+    assert any(w["ref"] == "Genesis 1:3" for w in light)
 
 
 def test_reading_reply():

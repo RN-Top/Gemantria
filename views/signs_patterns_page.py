@@ -32,12 +32,33 @@ def _secret(name, default=None):
         return default
 
 
-def bible_for(value, limit=5):
-    """Bible words carrying a number, words
-    with a meaning first."""
+def _entry(w):
+    return {
+        "hebrew": w["he"],
+        "say": english_name(w) if w["name"] else w["say"],
+        "meaning": "a name" if w["name"] else gloss(w, 50),
+        "times_in_bible": w["count"],
+        "first_verse_ref": w["ref"],
+        "first_verse_hebrew": w["verse"],
+    }
+
+
+def bible_for(value, method="hechrachi", limit=5,
+              exclude=()):
+    """Bible words carrying a number in a way
+    of counting (other than the news words),
+    words with a meaning first, each with its
+    first verse; plus the first verses of the
+    news words that are Bible words."""
+    news = []
+    for he in exclude:
+        found = L.meaningful(L.find(he), names=True)
+        if found:
+            news.append(_entry(max(found, key=lambda w: w["count"])))
     pool = L.meaningful(
-        L.by_value("hechrachi").get(value, []), names=True
+        L.by_value(method).get(value, []), names=True
     )
+    pool = [w for w in pool if w["he"] not in set(exclude)]
     pool = ([w for w in pool if not w["name"]]
             + [w for w in pool if w["name"]])
     out = []
@@ -48,20 +69,66 @@ def bible_for(value, limit=5):
         seen.add(w["he"])
         if len(out) >= limit:
             break
-        out.append({
-            "hebrew": w["he"],
-            "say": english_name(w) if w["name"] else w["say"],
-            "meaning": "a name" if w["name"] else gloss(w, 50),
-        })
-    return {"words": out, "tradition": MEANINGS.get(value, "")}
+        out.append(_entry(w))
+    tradition = MEANINGS.get(value, "") if method == "hechrachi" else ""
+    return {"words": out, "news_words": news,
+            "tradition": tradition}
+
+
+def _verse_words(bible, n=3):
+    """Whose first verses to show: the news
+    words that are Bible words, then the top
+    other Bible words."""
+    return (bible.get("news_words", []) + bible["words"])[:n]
+
+
+def add_english(bible, n=3):
+    """English of the first verses shown
+    (from Sefaria, cached)."""
+    from views.index_cache import english
+    for b in _verse_words(bible, n):
+        if b["first_verse_ref"] and "first_verse_english" not in b:
+            b["first_verse_english"] = english(b["first_verse_ref"])
+    return bible
+
+
+def _strength(p):
+    """Plain words for how strong a pattern is."""
+    bc = p.get("beats_chance", 0)
+    if bc >= 90:
+        return "Rare: stronger than chance gives on"
+    if bc >= 60:
+        return "Notable: stronger than chance gives on"
+    return "Common: stronger than chance gives on only"
+
+
+def _verse_html(b):
+    from api.sefaria import sefaria_link
+    if not b.get("first_verse_ref"):
+        return ""
+    en = b.get("first_verse_english", "")
+    return (
+        '<div class="verse">'
+        f'<div class="verse-ref"><a href="{escape(sefaria_link(b["first_verse_ref"]))}"'
+        f' target="_blank">{escape(b["first_verse_ref"])}</a>'
+        f' · first appearance of {escape(b["hebrew"])}</div>'
+        f'<div class="verse-he he" dir="rtl">'
+        f'{escape(b["first_verse_hebrew"])}</div>'
+        + (f'<div class="verse-en">{escape(en)}</div>' if en else "")
+        + "</div>"
+    )
 
 
 def _pattern_card(p, bible, reading):
     words = "".join(
         f'<li><b>{escape(w["word"])}</b> → <span class="he"'
         f' dir="rtl">{escape(w["hebrew"])}</span>'
-        f'<span class="w-echo">in: <a href="{escape(w["url"])}"'
-        f' target="_blank">{escape(w["headline"])}</a></span></li>'
+        + (' <span class="w-how">(a Bible word)</span>'
+           if w.get("bible_word") else "")
+        + f'<span class="w-echo">in: <a href="{escape(w["url"])}"'
+        f' target="_blank">{escape(w["headline"])}</a>'
+        + (f' · {escape(w["region"])}' if w.get("region") else "")
+        + "</span></li>"
         for w in p["words"]
     )
     scripture = "".join(
@@ -69,9 +136,12 @@ def _pattern_card(p, bible, reading):
         f' ({escape(b["say"])}): {escape(b["meaning"])}</li>'
         for b in bible["words"]
     )
+    verses = "".join(_verse_html(b) for b in _verse_words(bible))
+    ways = " and ".join(p.get("ways", [p.get("method", "")]))
     parts = [
         '<div class="sign">',
         f'<div class="pattern-num">{p["value"]}</div>',
+        f'<div class="pattern-way">{escape(ways)}</div>',
     ]
     if reading.get("title"):
         parts.append(
@@ -79,19 +149,38 @@ def _pattern_card(p, bible, reading):
         )
     parts.append(
         f'<div class="sign-meta">{len(p["words"])} different'
-        f' words from {p["stories"]} stories</div>'
-        f'<ul class="sign-words">{words}</ul>'
+        f' words from {p["stories"]} stories ·'
+        f' odds about 1 in {p["odds"]}</div>'
     )
+    if "beats_chance" in p:
+        parts.append(
+            f'<div class="pattern-chance">{_strength(p)}'
+            f' {p["beats_chance"]}% of random news days</div>'
+        )
+    if len(p.get("ways", [])) > 1:
+        parts.append('<div class="pattern-chance">Two independent'
+                     " ways of counting agree.</div>")
+    if p.get("temurah"):
+        parts.append('<div class="pattern-chance">The same letters'
+                     " rearranged (temurah).</div>")
+    parts.append(f'<ul class="sign-words">{words}</ul>')
     if bible["tradition"]:
         parts.append(f'<p><b>Tradition:</b>'
                      f' {escape(bible["tradition"])}</p>')
+    if p.get("classical"):
+        parts.append("<p><b>A number the sages taught"
+                     " on</b> (see Scripture Codes).</p>")
     if scripture:
-        parts.append('<p><b>In the Bible, this number'
-                     f' carries:</b></p><ul class="sign-words">'
+        parts.append('<p><b>Other Bible words on this'
+                     f' number:</b></p><ul class="sign-words">'
                      f"{scripture}</ul>")
+    parts.append(verses)
     if reading.get("reading"):
-        parts.append(f'<p class="sign-reflect">'
-                     f'{escape(reading["reading"])}</p>')
+        body = "".join(
+            f"<p>{escape(x)}</p>"
+            for x in reading["reading"].split("\n") if x.strip()
+        )
+        parts.append(f'<div class="sign-reflect">{body}</div>')
     parts.append("</div>")
     return "".join(parts)
 
@@ -134,8 +223,13 @@ def run(api_key):
             patterns = find_patterns(stories)
             n_words = count_words(stories)
             chance = by_chance(n_words)
-            evidence = {p["value"]: bible_for(p["value"])
-                        for p in patterns}
+            evidence = {
+                f'{p["method_key"]}:{p["value"]}': add_english(
+                    bible_for(p["value"], p["method_key"],
+                              exclude=[w["hebrew"]
+                                       for w in p["words"]]))
+                for p in patterns
+            }
             regions = sorted({
                 str(x.get("region", "")).strip()
                 for x in stories if x.get("region")
@@ -183,6 +277,6 @@ def run(api_key):
         ))
     for p in r["patterns"]:
         show(_pattern_card(
-            p, r["evidence"][p["value"]],
+            p, r["evidence"][f'{p["method_key"]}:{p["value"]}'],
             r["readings"].get(p["value"], {}),
         ))
