@@ -196,9 +196,10 @@ def number_mode(api_key):
     store = st.session_state.setdefault("signs", {})
     if key not in store:
         show(R.note(
-            f"Each search runs up to {MAX_SEARCHES}"
-            " web searches on your API key, a few"
-            " cents in all."
+            "It searches the news of every region"
+            f" of the world (up to {MAX_SEARCHES} web"
+            " searches): well under a dollar on"
+            " your API key."
         ))
         if not st.button("Search the Signs",
                          key="signs_go"):

@@ -62,7 +62,8 @@ ANTHROPIC_API_KEY = "sk-ant-..."
 ```
 
 Needed for readings and the Signs news search
-(Signs uses Claude's web search: a few cents a search).
+(Signs searches every region of the world with Claude's
+web search: up to 12 searches, well under a dollar a run).
 Optional: `ANTHROPIC_MODEL`. Never put the key in
 GitHub.
 

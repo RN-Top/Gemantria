@@ -36,7 +36,7 @@ def word_entry(kw):
     return word, spelling, how, total(spelling, "hechrachi")
 
 
-def find_patterns(stories, limit=5):
+def find_patterns(stories, limit=8):
     """[{value, words: [(word, Hebrew, story)],
     stories: n}] strongest first."""
     groups = {}

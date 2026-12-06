@@ -105,11 +105,12 @@ def run(api_key):
         " meet."
     ))
     topic = st.text_input(
-        "Topic (optional; leave empty for the"
-        " main world news)",
+        "Topic (optional)",
         placeholder="e.g. the economy, space,"
         " weather, Israel",
         key="pattern_topic",
+        help="Leave empty to read the whole"
+        " world's news.",
     ).strip()
     if not api_key:
         return
@@ -118,9 +119,11 @@ def run(api_key):
     store = st.session_state.setdefault("patterns", {})
     if key not in store:
         show(R.note(
-            f"One news search (up to {MAX_SEARCHES} web"
-            " searches) and one reading on your API"
-            " key, a few cents in all."
+            "It searches the news of every region"
+            f" of the world (up to {MAX_SEARCHES} web"
+            " searches, 25 to 30 stories), then"
+            " writes one reading: well under a"
+            " dollar on your API key."
         ))
         if not st.button("Read Today's Patterns",
                          key="patterns_go"):
@@ -133,7 +136,12 @@ def run(api_key):
             chance = by_chance(n_words)
             evidence = {p["value"]: bible_for(p["value"])
                         for p in patterns}
+            regions = sorted({
+                str(x.get("region", "")).strip()
+                for x in stories if x.get("region")
+            })
             result = {"stories": len(stories),
+                      "regions": regions,
                       "words": n_words, "chance": chance,
                       "patterns": patterns,
                       "evidence": evidence,
@@ -162,6 +170,9 @@ def run(api_key):
         f" Hebrew words counted. {repeats} across"
         f" stories; by chance alone, {chance}."
     ))
+    if r.get("regions"):
+        show(R.note("Regions read: "
+                    + ", ".join(r["regions"]) + "."))
     if r["summary"]:
         show(f'<p class="about">{escape(r["summary"])}</p>')
     if not r["patterns"]:

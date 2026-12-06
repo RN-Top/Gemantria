@@ -16,17 +16,28 @@ from api.interpret import DEFAULT_MODEL
 from api.interpret import URL
 from api.interpret import InterpretError
 
-MAX_SEARCHES = 5
+MAX_SEARCHES = 12
 
 SYSTEM = """You gather today's news for a \
 gematria app (the old Jewish way of \
 counting the letters of words). Use the \
 web search tool.
 
-TASK: search recent news (the last few \
-weeks) on the topic given, or the main \
-world news if none. Pick 8 to 12 real \
-stories from reliable sources.
+TASK: gather as much of the world's news \
+as you can, freshest first (the last few \
+days; up to two weeks only if needed).
+- Search region by region: the Americas, \
+Europe, the Middle East, Africa, Asia, \
+and Oceania and the Pacific. Then search \
+world-wide subjects: science and space, \
+the economy, climate and weather, \
+religion, health.
+- If a topic is given, search that topic \
+in every region.
+- Pick 25 to 30 real stories, at least 3 \
+per region, from reputable outlets in \
+any country (English editions are fine). \
+Do not let one country dominate.
 
 For each story list its KEY WORDS, the \
 words the app will count in Hebrew:
@@ -62,7 +73,9 @@ searches, no other text:
     "hebrew": "...",
     "kind": "place | group | event | \
 thing | word"}],
-  "numbers": [0]}
+  "numbers": [0],
+  "region": "Americas | Europe | Middle \
+East | Africa | Asia | Oceania | World"}
 ]}"""
 
 
@@ -124,7 +137,7 @@ def find_news(topic, api_key, model=DEFAULT_MODEL):
     """
     body = {
         "model": model,
-        "max_tokens": 10000,
+        "max_tokens": 16000,
         "system": SYSTEM,
         "tools": [{
             "type": "web_search_20250305",
