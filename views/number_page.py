@@ -145,6 +145,13 @@ def tester():
     if not name.strip():
         return
     rows = _rows(name, int(target))
+    if not rows:
+        show(R.note(
+            "No letters to count there. Type a"
+            " name in English, Hebrew or Greek"
+            " letters."
+        ))
+        return
     hits = sum(1 for r in rows if r[3])
     if hits:
         show(R.banner(

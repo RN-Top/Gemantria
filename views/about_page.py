@@ -81,7 +81,12 @@ def run():
          " the hidden part of that name"
          " (Ne'elam); a running count"
          " (Hakadmi); and plus one for the"
-         " word as a whole (Kolel)."),
+         " word as a whole (Kolel). Some"
+         " letters can be spelled out more"
+         " than one way (ה as הא or הי); the"
+         " app uses one common spelling, so"
+         " Milui is one tradition among"
+         " several."),
         ("It is read backward",
          "Reading letters in reverse is old:"
          " Sefer Yetzirah notes that ענג"

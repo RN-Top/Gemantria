@@ -175,29 +175,6 @@ def counsel(text):
     )
 
 
-def how_to():
-    """The three steps at the top."""
-    steps = [
-        ("Write a name",
-         "Yours, someone you love, or a word"
-         " or question on your mind."),
-        ("Check the Hebrew",
-         "We spell it in Hebrew letters. Each"
-         " letter is also a number."),
-        ("Break the seal",
-         "Tap the red seal. Your reading is"
-         " drawn from verses of the Hebrew"
-         " Bible that share your numbers."),
-    ]
-    items = "".join(
-        f'<li><span class="step-num">{i}</span>'
-        f'<span><b>{escape(t)}.</b> {escape(d)}'
-        "</span></li>"
-        for i, (t, d) in enumerate(steps, 1)
-    )
-    return f'<ol class="how-to">{items}</ol>'
-
-
 def key_word(kw):
     """The strongest word of the reading."""
     if not kw.get("hebrew"):

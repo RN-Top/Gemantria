@@ -368,6 +368,16 @@ def test_reading_reply():
         I.requests.post = real
 
 
+def test_no_letters():
+    """Emoji, digits or ß give no spellings,
+    and the pages say so instead of crashing."""
+    from views.search_page import hebrew_spellings
+    from views.number_page import _rows
+    for t in ["😀🔥", "12345", "ß"]:
+        assert hebrew_spellings(t) == []
+        assert _rows(t, 666) == []
+
+
 if __name__ == "__main__":
     test_tables()
     test_swaps()
@@ -389,4 +399,5 @@ if __name__ == "__main__":
     test_compare()
     test_patterns()
     test_reading_reply()
+    test_no_letters()
     print("All checks passed.")

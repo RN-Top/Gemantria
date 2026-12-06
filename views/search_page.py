@@ -59,8 +59,22 @@ def _send(name, spelling):
     st.session_state[f"edit_Hebrew_{name}"] = spelling
 
 
+def _file_name(name):
+    clean = "".join(
+        c for c in name if c.isalnum() or c == " "
+    )[:40].strip() or "name"
+    return f"Gematria - {clean}.jpg"
+
+
 def _pick_spelling(name):
     options = hebrew_spellings(name)
+    if not options:
+        show(R.note(
+            "No letters to count there. Type a"
+            " name in English, Hebrew or Greek"
+            " letters."
+        ))
+        return ""
     labels = [
         f"{sp}  =  {total(sp, 'hechrachi')}"
         f"   ({how})"
@@ -82,10 +96,10 @@ def _pick_spelling(name):
         "Or type the Hebrew yourself",
         key=f"any_own_{name}",
     )
-    if own.strip():
-        cleaned, _ = hebrew_spellings(own)[0]
-        return cleaned
-    return options[i][0]
+    own_opts = hebrew_spellings(own) if own.strip() else []
+    if own_opts:
+        return own_opts[0][0]
+    return options[i or 0][0]
 
 
 def _numbers(name, spelling):
@@ -179,7 +193,7 @@ def _picture(name, spelling, std):
         "Save as picture",
         data=card_png(name, spelling, std, he, say, meaning,
                       label="SHARES ITS NUMBER WITH"),
-        file_name=f"Gematria - {''.join(c for c in name if c.isalnum() or c == ' ')[:40] or 'name'}.jpg",
+        file_name=_file_name(name),
         mime="image/jpeg",
         key=f"any_png_{name}_{spelling}",
     )

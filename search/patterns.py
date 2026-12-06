@@ -105,9 +105,6 @@ def _odds(k, n_words, value, method):
     return _poisson_tail(k, n_words * p)
 
 
-FINALS = set("ךםןףץ")
-
-
 def _meets_in(spellings, method):
     vals = {total(sp, method) for sp in spellings}
     return len(vals) == 1

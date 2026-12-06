@@ -1,7 +1,8 @@
 """Gematria Oracle: the scroll page.
 
-Four tabs: the personal reading, any-name
-lookup, the number 666, and how it works.
+Six tabs: the personal reading, any name,
+the number 666, signs in the news,
+scripture codes, and how it works.
 """
 
 import streamlit as st

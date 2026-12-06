@@ -35,14 +35,6 @@ def name_of(c, script):
     return HE.letter_name(c)
 
 
-def total_of(text, script):
-    return sum(
-        value_of(c, script)
-        for c in text
-        if is_letter(c, script)
-    )
-
-
 def title(main, sub):
     return (
         f'<p class="scroll-title">{escape(main)}</p>'

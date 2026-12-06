@@ -47,11 +47,13 @@ def _pair_card(c):
     a, b = c["a"], c["b"]
     return (
         '<div class="pair">'
-        f'<div class="pair-side"><div class="pair-name">{escape(a["name"])}</div>'
+        '<div class="pair-side">'
+        f'<div class="pair-name">{escape(a["name"])}</div>'
         f'<div class="pair-he he" dir="rtl">{escape(a["hebrew"])}</div>'
         f'<div class="pair-num">{a["totals"]["hechrachi"]}</div></div>'
         '<div class="pair-plus">+</div>'
-        f'<div class="pair-side"><div class="pair-name">{escape(b["name"])}</div>'
+        '<div class="pair-side">'
+        f'<div class="pair-name">{escape(b["name"])}</div>'
         f'<div class="pair-he he" dir="rtl">{escape(b["hebrew"])}</div>'
         f'<div class="pair-num">{b["totals"]["hechrachi"]}</div></div>'
         "</div>"

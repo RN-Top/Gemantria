@@ -109,7 +109,8 @@ def _verse_html(b):
     en = b.get("first_verse_english", "")
     return (
         '<div class="verse">'
-        f'<div class="verse-ref"><a href="{escape(sefaria_link(b["first_verse_ref"]))}"'
+        '<div class="verse-ref"><a href="'
+        f'{escape(sefaria_link(b["first_verse_ref"]))}"'
         f' target="_blank">{escape(b["first_verse_ref"])}</a>'
         f' · first appearance of {escape(b["hebrew"])}</div>'
         f'<div class="verse-he he" dir="rtl">'
